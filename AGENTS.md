@@ -1,4 +1,67 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# QuizMe AI frontend guide
+
+QuizMe AI is an Android and iOS study app. The core journey is to bring in notes, choose topics, practice, review mistakes and study weak areas. The tagline is “Turn your notes into knowledge.”
+
+## How to handle a prompt
+
+1. Identify the screen, action and expected outcome. Inspect the relevant routes, shared components and current Git changes. Preserve unrelated work.
+2. For a small request, follow existing patterns and make the change directly. For a larger feature, outline the steps and work in testable increments. Ask only when a missing decision materially changes the outcome.
+3. Keep the current **frontend-only** scope unless the user explicitly expands it. Use local state and clearly labeled sample content. Leave the sibling backend folder alone. Avoid adding services, credentials or infrastructure for UI requests.
+4. Follow the latest user request when it changes a default in this guide. For review or planning requests, provide the requested analysis without assuming permission to implement the feature.
+5. Verify the affected flow. Report what changed, how to reach it, checks run and remaining limitations. Distinguish preview behavior from live integrations.
+
+## Current project map
+
+Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check `package.json` for installed versions. Paths below are relative to this frontend repository.
+
+| Work area | Start here |
+| --- | --- |
+| Font loading and root stack | `src/app/_layout.tsx` |
+| Home, Library, Create, Progress and Profile | `src/app/(tabs)/` and its `_layout.tsx` |
+| Material details and quiz setup | `src/app/material.tsx`, `src/app/configure.tsx` |
+| Active quiz and answer review | `src/app/quiz.tsx`, `src/components/Results.tsx` |
+| Shared visuals and material rows | `src/components/ui.tsx`, `src/components/Materials.tsx` |
+| Local examples and route selection | `src/data/materials.ts`, `src/data/useMaterial.ts` |
+
+Keep route files focused on screen composition. Extract reusable controls and logic when needed. Prefer existing dependencies and local state for isolated interactions.
+
+## NativeWind styling
+
+- Use NativeWind 4 with Tailwind CSS 3 for all screens and shared components. Apply utilities through `className` and use `contentContainerClassName` for scroll content. Forward classes from reusable controls to their native elements.
+- Keep the palette in `src/theme/colors.json`. Use named utilities such as `bg-mint`, `text-ink` and `rounded-card`. Extend typography and radii in `tailwind.config.js`. Use the same colors via `c` for Lucide and navigation props.
+- Use complete class strings for state variants, for example `selected ? "bg-mint" : "bg-white"`. Tailwind scans source text and cannot discover class names assembled from fragments.
+- Reserve inline styles for values calculated at runtime, such as progress width, and APIs that require style objects. Avoid new `StyleSheet.create` blocks for static layouts.
+- Keep the single `global.css` import in `src/app/_layout.tsx`. Metro uses a 16 px rem so `p-4` is 16 px and `min-h-11` is 44 px. Restart with `npx expo start --clear` after changing the styling configuration.
+
+## Visual direction
+
+Inspect the closest preview before changing a layout. See [Home](docs/home390.png), [Material details](docs/material390.png) and [Practice](docs/quiz390.png). If the user provides a new reference, follow it for the requested change.
+
+- Reuse `Page`, `Label`, `Tap`, `IconButton`, `Button`, `Back` and `Bar` from `src/components/ui.tsx`. Use the `tone` and `size` props on `Label` for consistent typography.
+- Keep the warm off-white background, white surfaces, dark text and pastel groups. Use teal for branding, primary actions and progress. Reserve orange for prominent learning actions such as Next Question.
+- Follow the 8-point spacing rhythm, 20–24 px card corners and 14–18 px button corners. Use 24–28 px page titles, 18–20 px section headings and 14–16 px body text.
+- Keep touch targets at least 44 px. Label icon buttons, pair color feedback with text or icons and support larger text. Check wrapping, keyboard overlap, scrolling and safe areas on small phones.
+- Keep the five tabs on main screens. Put focused study sessions on the root stack with tabs hidden. Keep the main action reachable without covering content.
+
+## Preview behavior to preserve
+
+- Home opens directly. Library searches local materials. Create starts with a material choice. Home and Progress use labeled sample statistics.
+- Topic selection controls the question count. An empty selection should prevent starting a quiz.
+- Practice locks each submitted answer, gives immediate feedback and offers an explanation. Exam allows changes to the current answer before advancing and withholds feedback until submission.
+- Results show the score and answer review. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.
+- Keep actions functional. Label unavailable tools clearly. Never simulate successful uploads, AI processing, payments or authentication. Show relevant empty, loading and failure states when implementing those flows.
+
+## Roadmap context
+
+Onboarding, authentication, uploads and real generation are pending. The intended MVP connects private materials to source-based quizzes, results, saved questions and progress. Summaries, flashcards, spaced repetition, planning and gamification come later. These are future directions, not tasks to start automatically.
+
+When integration is requested, keep secrets and official scoring server-side, respect material ownership and withhold answer keys until disclosure is allowed. Never log private notes or credentials. Deployment and paid operations require explicit authorization.
+
+## Verification
+
+For code changes, run `npm run typecheck` and `npm run lint`. Use `npm run web` for browser checks and `npx expo export --platform all` for cross-platform bundle checks when relevant. Report native device testing separately from exports.
+
+For quiz or navigation changes, try Home → Biology → Quiz → answer → explanation → results → retry. Also try Exam with a single topic and a wrong answer. Check that feedback stays hidden until submission and that returning Home works. For layout changes, inspect narrow and typical phone widths such as 320 and 390 px.
 
 ## Expo has changed — do not trust your training data
 
@@ -21,7 +84,7 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+For documentation-only changes, verify referenced paths, commands and links against the repository.
 
 ## Navigation & Routing
 

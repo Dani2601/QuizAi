@@ -14,9 +14,12 @@ Open Biology from Home and select Quiz or Exam. Choose topics and start. Practic
 
 ## Structure
 
+The UI uses NativeWind 4 and Tailwind CSS 3. See the [styling guide](AGENTS.md#nativewind-styling) for component conventions. Restart Metro with `npx expo start --clear` after updating the styling configuration.
+
 - `src/app/(tabs)` contains Home, Library, Create, Progress and Profile.
 - `src/app` contains the root stack, material details, configuration and quiz session.
-- `src/components` contains shared UI primitives, theme colors, material rows and results.
+- `src/components` contains shared UI primitives, material rows and results.
+- `src/theme/colors.json` supplies the palette to Tailwind and native components.
 - `src/data` contains sample content and route selection logic.
 
 ## Checks
