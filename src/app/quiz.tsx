@@ -2,16 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { CircleCheck, CircleX, X } from "lucide-react-native";
-import {
-  Page,
-  Bar,
-  Label,
-  c,
-  s,
-  IconButton,
-  Tap,
-  Button,
-} from "../components/ui";
+import { Page, Bar, Label, c, IconButton, Tap, Button } from "../components/ui";
 import { useMaterial } from "../data/useMaterial";
 import { Results } from "../components/Results";
 export default function Quiz() {
@@ -45,20 +36,13 @@ export default function Quiz() {
         <>
           {reveal && (
             <Tap
-              style={[
-                s.card,
-                {
-                  backgroundColor: right ? c.green : c.coral,
-                  padding: 12,
-                  gap: 2,
-                },
-              ]}
+              className={`rounded-card p-3 gap-0.5 ${right ? "bg-green" : "bg-coral"}`}
               onPress={() => expand(!expanded)}
             >
-              <Label bold center color={right ? c.success : c.error}>
+              <Label bold center tone={right ? "success" : "error"}>
                 {right ? "That's correct!" : "Not quite"}
               </Label>
-              <Label center size={14} color={c.muted}>
+              <Label center size={14} tone="muted">
                 {expanded ? question.explanation : "View explanation"}
               </Label>
             </Tap>
@@ -78,13 +62,13 @@ export default function Quiz() {
         </>
       }
     >
-      <View style={s.row}>
-        <View style={s.grow}>
+      <View className="flex-row items-center gap-3">
+        <View className="flex-1">
           <Bar fraction={(index + 1) / questions.length} />
         </View>
         <IconButton label="Close quiz" icon={X} onPress={() => router.back()} />
       </View>
-      <Label color={c.muted} size={17}>
+      <Label tone="muted" size={17}>
         Question {index + 1} of {questions.length}
       </Label>
       <Label bold size={23}>
@@ -94,13 +78,13 @@ export default function Quiz() {
         const chosen = i === answer;
         const correct = reveal && question.correct === i;
         const wrong = reveal && chosen && !correct;
-        const borderColor = correct
-          ? c.success
+        const answerClass = correct
+          ? "bg-green border-success"
           : wrong
-            ? c.error
+            ? "bg-coral border-error"
             : chosen
-              ? c.teal
-              : c.border;
+              ? "bg-mint border-teal"
+              : "bg-white border-border";
         return (
           <Tap
             key={option}
@@ -108,26 +92,10 @@ export default function Quiz() {
             onPress={() => {
               if (!reveal) setAnswers([...answers.slice(0, index), i]);
             }}
-            style={[
-              s.row,
-              {
-                backgroundColor: correct
-                  ? c.green
-                  : wrong
-                    ? c.coral
-                    : chosen
-                      ? c.mint
-                      : c.white,
-                borderWidth: 1,
-                borderColor,
-                borderRadius: 18,
-                padding: 15,
-                gap: 6,
-              },
-            ]}
+            className={`flex-row items-center gap-1.5 border rounded-[18px] p-[15px] ${answerClass}`}
           >
             <Label bold>{String.fromCharCode(65 + i)}.</Label>
-            <View style={s.grow}>
+            <View className="flex-1">
               <Label size={17}>{option}</Label>
             </View>
             {correct ? (

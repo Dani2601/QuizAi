@@ -7,7 +7,7 @@ import {
   ListChecks,
   CircleCheck,
 } from "lucide-react-native";
-import { Page, Label, c, s, Tap, Button, Back } from "../components/ui";
+import { Page, Label, c, Tap, Button, Back } from "../components/ui";
 import { useMaterial } from "../data/useMaterial";
 export default function Details() {
   const { material, id, topics } = useMaterial();
@@ -17,22 +17,18 @@ export default function Details() {
   return (
     <Page footer={<Button title="Start Studying" onPress={() => start()} />}>
       <Back />
-      <View
-        style={{ padding: 9, backgroundColor: "#E3E9E5", borderRadius: 12 }}
-      >
-        <Label color={c.muted}>{material.type}</Label>
+      <View className="p-[9px] bg-badge rounded-xl">
+        <Label tone="muted">{material.type}</Label>
       </View>
       <Label bold size={26}>
         {material.title}
       </Label>
-      <Label color={c.muted}>22 December 2026 · Sample</Label>
-      <View
-        style={[s.block, { backgroundColor: "#E1F0DE", gap: 10, padding: 12 }]}
-      >
+      <Label tone="muted">22 December 2026 · Sample</Label>
+      <View className="rounded-panel bg-sage gap-2.5 p-3">
         <Label bold size={17}>
           Explore your material
         </Label>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <View className="flex-row flex-wrap gap-2">
           {(
             [
               ["Summary", BookText, c.teal, null],
@@ -47,7 +43,7 @@ export default function Details() {
                 <Label bold size={17}>
                   {title}
                 </Label>
-                <Label color={c.muted} size={13}>
+                <Label tone="muted" size={13}>
                   {!mode
                     ? "Coming soon"
                     : mode === "exam"
@@ -56,16 +52,18 @@ export default function Details() {
                 </Label>
               </>
             );
-            const style = [
-              s.card,
-              { flexBasis: "47%" as const, flexGrow: 1, padding: 12 },
-            ];
+            const className =
+              "basis-[47%] grow p-3 rounded-card bg-white gap-2";
             return mode ? (
-              <Tap key={title} style={style} onPress={() => start(mode)}>
+              <Tap
+                key={title}
+                className={className}
+                onPress={() => start(mode)}
+              >
                 {content}
               </Tap>
             ) : (
-              <View key={title} style={style}>
+              <View key={title} className={className}>
                 {content}
               </View>
             );
@@ -76,7 +74,7 @@ export default function Details() {
         Available topics
       </Label>
       {topics.map((topic) => (
-        <View key={topic} style={[s.row, { paddingVertical: 5 }]}>
+        <View key={topic} className="flex-row items-center gap-3 py-[5px]">
           <CircleCheck color={c.teal} size={17} />
           <Label>{topic}</Label>
         </View>

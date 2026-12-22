@@ -1,0 +1,21 @@
+{
+  "bg": "#F8F7F2",
+  "white": "#FFFFFF",
+  "ink": "#182522",
+  "muted": "#596C67",
+  "teal": "#087F75",
+  "progress": "#14B8A6",
+  "orange": "#FF642E",
+  "mint": "#D4F1ED",
+  "yellow": "#FFF0CF",
+  "coral": "#FFDCD4",
+  "green": "#E2F3DC",
+  "success": "#327234",
+  "error": "#A4342C",
+  "border": "#E3E9E5",
+  "canvas": "#E8EEEB",
+  "track": "#DCEAE6",
+  "badge": "#E3E9E5",
+  "sage": "#E1F0DE",
+  "espresso": "#24160D"
+}

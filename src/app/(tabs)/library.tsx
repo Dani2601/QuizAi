@@ -1,6 +1,6 @@
 import { TextInput } from "react-native";
 import { useState } from "react";
-import { Page, Label, s, c } from "../../components/ui";
+import { Page, Label, c } from "../../components/ui";
 import { Materials } from "../../components/Materials";
 export default function Library() {
   const [search, setSearch] = useState("");
@@ -13,7 +13,7 @@ export default function Library() {
         accessibilityLabel="Search materials"
         placeholder="Search materials"
         placeholderTextColor={c.muted}
-        style={[s.card, { fontSize: 16, color: c.ink }]}
+        className="rounded-card bg-white p-4 text-base text-ink"
         value={search}
         onChangeText={setSearch}
       />

@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { router } from "expo-router";
 import { FileText, ChevronRight } from "lucide-react-native";
 import { materials } from "../data/materials";
-import { s, c, Label, Tap } from "./ui";
+import { c, Label, Tap } from "./ui";
 export function Materials({
   search = "",
   choose = false,
@@ -16,14 +16,14 @@ export function Materials({
       item.title.toLowerCase().includes(search.trim().toLowerCase()),
     );
   return (
-    <View style={{ gap: 12 }}>
+    <View className="gap-3">
       {rows.length === 0 && (
-        <Label color={c.muted}>No materials match your search.</Label>
+        <Label tone="muted">No materials match your search.</Label>
       )}
       {rows.map(({ id, title, questions }) => (
         <Tap
           key={id}
-          style={[s.card, s.row]}
+          className="rounded-card bg-white p-4 flex-row items-center gap-3"
           onPress={() =>
             router.push({
               pathname: choose ? "/configure" : "/material",
@@ -32,9 +32,9 @@ export function Materials({
           }
         >
           <FileText color={c.teal} size={20} />
-          <View style={s.grow}>
+          <View className="flex-1">
             <Label bold>{title}</Label>
-            <Label size={13} color={c.muted}>
+            <Label size={13} tone="muted">
               {questions.length} questions
             </Label>
           </View>

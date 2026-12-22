@@ -1,12 +1,12 @@
 import { View } from "react-native";
-import { Page, Label, c, s, Bar } from "../../components/ui";
+import { Page, Label, Bar } from "../../components/ui";
 export default function Progress() {
   return (
     <Page tab>
       <Label bold size={26}>
         Study progress
       </Label>
-      <View style={[s.block, { backgroundColor: c.yellow }]}>
+      <View className="rounded-panel p-4 gap-4 bg-yellow">
         <Label bold size={30}>
           84% accuracy
         </Label>
@@ -22,15 +22,15 @@ export default function Progress() {
           ["Cell Division", 72],
         ] as const
       ).map(([topic, score]) => (
-        <View key={topic} style={s.card}>
-          <View style={s.between}>
+        <View key={topic} className="rounded-card bg-white p-4 gap-2">
+          <View className="flex-row items-center justify-between gap-2">
             <Label>{topic}</Label>
             <Label bold>{score}%</Label>
           </View>
           <Bar fraction={score / 100} />
         </View>
       ))}
-      <Label color={c.muted}>
+      <Label tone="muted">
         Sample history · Preview quizzes don’t change these stats.
       </Label>
     </Page>

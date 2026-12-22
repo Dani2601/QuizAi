@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { router } from "expo-router";
-import { Page, Label, c, s, Button, Tap } from "./ui";
+import { Page, Label, Button, Tap } from "./ui";
 import { Question } from "../data/materials";
 export function Results({
   questions,
@@ -18,18 +18,18 @@ export function Results({
         <>
           <Button title="Try Again" onPress={retry} />
           <Tap onPress={() => router.dismissTo("/")}>
-            <Label bold center color={c.teal}>
+            <Label bold center tone="teal">
               Back to Home
             </Label>
           </Tap>
         </>
       }
     >
-      <View style={[s.block, { backgroundColor: c.mint }]}>
+      <View className="rounded-panel p-4 gap-4 bg-mint">
         <Label center bold size={24}>
           Quiz complete!
         </Label>
-        <Label center size={40} bold color={c.teal}>
+        <Label center size={40} bold tone="teal">
           {Math.round((score / questions.length) * 100)}%
         </Label>
         <Label center>
@@ -40,15 +40,15 @@ export function Results({
         Answer review
       </Label>
       {questions.map((q, i) => (
-        <View key={q.prompt} style={s.card}>
+        <View key={q.prompt} className="rounded-card bg-white p-4 gap-2">
           <Label bold>
             {i + 1}. {q.prompt}
           </Label>
           {answers[i] !== q.correct && (
-            <Label color={c.error}>Your answer · {q.options[answers[i]]}</Label>
+            <Label tone="error">Your answer · {q.options[answers[i]]}</Label>
           )}
-          <Label color={c.success}>Correct · {q.options[q.correct]}</Label>
-          <Label color={c.muted}>{q.explanation}</Label>
+          <Label tone="success">Correct · {q.options[q.correct]}</Label>
+          <Label tone="muted">{q.explanation}</Label>
         </View>
       ))}
     </Page>

@@ -1,67 +1,54 @@
 import { ReactNode } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-  StyleProp,
-} from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { ArrowLeft, LucideIcon } from "lucide-react-native";
 
-export const c = {
-  bg: "#F8F7F2",
-  white: "#FFFFFF",
-  ink: "#182522",
-  muted: "#596C67",
-  teal: "#087F75",
-  progress: "#14B8A6",
-  orange: "#FF642E",
-  mint: "#D4F1ED",
-  yellow: "#FFF0CF",
-  coral: "#FFDCD4",
-  green: "#E2F3DC",
-  success: "#327234",
-  error: "#A4342C",
-  border: "#E3E9E5",
+import c from "../theme/colors.json";
+export { c };
+
+const textSizes = {
+  12: "text-[12px] leading-[17px]",
+  13: "text-[13px] leading-[18px]",
+  14: "text-[14px] leading-[20px]",
+  16: "text-[16px] leading-[22px]",
+  17: "text-[17px] leading-[24px]",
+  19: "text-[19px] leading-[27px]",
+  20: "text-[20px] leading-[28px]",
+  21: "text-[21px] leading-[29px]",
+  22: "text-[22px] leading-[31px]",
+  23: "text-[23px] leading-[32px]",
+  24: "text-[24px] leading-[34px]",
+  25: "text-[25px] leading-[35px]",
+  26: "text-[26px] leading-[36px]",
+  30: "text-[30px] leading-[42px]",
+  40: "text-[40px] leading-[56px]",
 };
-export const s = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  between: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  card: { backgroundColor: c.white, borderRadius: 20, padding: 16, gap: 8 },
-  block: { borderRadius: 24, padding: 16, gap: 16 },
-  grow: { flex: 1 },
-});
+const tones = {
+  ink: "text-ink",
+  muted: "text-muted",
+  teal: "text-teal",
+  error: "text-error",
+  success: "text-success",
+  white: "text-white",
+  espresso: "text-espresso",
+};
 export function Label({
   children,
   size = 16,
   bold,
-  color = c.ink,
+  tone = "ink",
   center = false,
 }: {
   children: ReactNode;
-  size?: number;
+  size?: keyof typeof textSizes;
   bold?: boolean;
-  color?: string;
+  tone?: keyof typeof tones;
   center?: boolean;
 }) {
   return (
     <Text
-      style={{
-        fontFamily: bold ? "Inter_700Bold" : "Inter_400Regular",
-        fontSize: size,
-        lineHeight: Math.round(size * 1.4),
-        color,
-        textAlign: center ? "center" : "left",
-      }}
+      className={`${bold ? "font-inter-bold" : "font-inter"} ${textSizes[size]} ${tones[tone]} ${center ? "text-center" : "text-left"}`}
     >
       {children}
     </Text>
@@ -70,13 +57,13 @@ export function Label({
 export function Tap({
   children,
   onPress,
-  style,
+  className = "justify-center",
   label,
   selected,
 }: {
   children: ReactNode;
   onPress: () => void;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
   label?: string;
   selected?: boolean;
 }) {
@@ -86,11 +73,7 @@ export function Tap({
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => [
-        { minHeight: 44, justifyContent: "center" },
-        style,
-        pressed && { opacity: 0.7 },
-      ]}
+      className={`min-h-11 active:opacity-70 ${className}`}
     >
       {children}
     </Pressable>
@@ -109,7 +92,7 @@ export function IconButton({
     <Tap
       label={label}
       onPress={onPress}
-      style={{ width: 44, alignItems: "center" }}
+      className="w-11 items-center justify-center"
     >
       <Icon size={23} color={c.ink} />
     </Tap>
@@ -127,14 +110,9 @@ export function Button({
   return (
     <Tap
       onPress={onPress}
-      style={{
-        borderRadius: 17,
-        backgroundColor: accent ? c.orange : c.teal,
-        minHeight: 52,
-        padding: 12,
-      }}
+      className={`justify-center rounded-button py-[15px] px-3 ${accent ? "bg-orange" : "bg-teal"}`}
     >
-      <Label bold center color={accent ? "#24160D" : c.white}>
+      <Label bold center tone={accent ? "espresso" : "white"}>
         {title}
       </Label>
     </Tap>
@@ -154,25 +132,21 @@ export function Page({
       edges={
         tab ? ["top", "left", "right"] : ["top", "left", "right", "bottom"]
       }
-      style={{ flex: 1, backgroundColor: c.bg }}
+      className="flex-1 bg-bg"
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 16, gap: 16 }}
+        contentContainerClassName="p-4 gap-4"
       >
         {children}
       </ScrollView>
-      {footer && (
-        <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-          {footer}
-        </View>
-      )}
+      {footer && <View className="px-4 py-3 gap-3">{footer}</View>}
     </SafeAreaView>
   );
 }
 export function Back({ action }: { action?: ReactNode }) {
   return (
-    <View style={[s.between, { marginHorizontal: -10 }]}>
+    <View className="flex-row items-center justify-between gap-2 -mx-2.5">
       <IconButton
         label="Back"
         icon={ArrowLeft}
@@ -189,15 +163,11 @@ export function Bar({ fraction }: { fraction: number }) {
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
-      style={{ height: 10, borderRadius: 8, backgroundColor: "#DCEAE6" }}
+      className="h-2.5 rounded-lg bg-track"
     >
       <View
-        style={{
-          height: 10,
-          borderRadius: 8,
-          width: `${fraction * 100}%`,
-          backgroundColor: c.progress,
-        }}
+        className="h-2.5 rounded-lg bg-progress"
+        style={{ width: `${fraction * 100}%` }}
       />
     </View>
   );

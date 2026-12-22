@@ -1,14 +1,14 @@
 import { View } from "react-native";
 import { router } from "expo-router";
 import { CircleUserRound, Sparkles } from "lucide-react-native";
-import { Page, Label, IconButton, s, c, Button } from "../../components/ui";
+import { Page, Label, IconButton, c, Button } from "../../components/ui";
 import { Materials } from "../../components/Materials";
 export default function Home() {
   const hour = new Date().getHours();
   return (
     <Page tab>
-      <View style={s.between}>
-        <Label size={21} color={c.teal} bold>
+      <View className="flex-row items-center justify-between gap-2">
+        <Label size={21} tone="teal" bold>
           QuizMe AI
         </Label>
         <IconButton
@@ -17,48 +17,42 @@ export default function Home() {
           onPress={() => router.navigate("/profile")}
         />
       </View>
-      <View style={{ gap: 6 }}>
+      <View className="gap-1.5">
         <Label size={25} bold>
           Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"},
           Student!
         </Label>
-        <Label color={c.muted} size={17}>
+        <Label tone="muted" size={17}>
           Ready to learn today?
         </Label>
       </View>
-      <View style={[s.row, { gap: 8 }]}>
+      <View className="flex-row items-center gap-2">
         {(
           [
-            ["12", "Quizzes", c.mint],
-            ["84%", "Accuracy", c.yellow],
-            ["7", "Day streak", c.coral],
+            ["12", "Quizzes", "bg-mint"],
+            ["84%", "Accuracy", "bg-yellow"],
+            ["7", "Day streak", "bg-coral"],
           ] as const
-        ).map(([value, title, backgroundColor]) => (
+        ).map(([value, title, background]) => (
           <View
             key={title}
-            style={{
-              flex: 1,
-              backgroundColor,
-              borderRadius: 15,
-              paddingVertical: 14,
-              gap: 10,
-            }}
+            className={`flex-1 rounded-[15px] py-3.5 gap-2.5 ${background}`}
           >
             <Label center bold size={24}>
               {value}
             </Label>
-            <Label center size={13} color={c.muted}>
+            <Label center size={13} tone="muted">
               {title}
             </Label>
           </View>
         ))}
       </View>
-      <View style={[s.block, { backgroundColor: c.mint }]}>
+      <View className="rounded-panel p-4 gap-4 bg-mint">
         <Sparkles size={28} color={c.teal} />
         <Label bold size={23}>
           Create a new quiz
         </Label>
-        <Label size={17} color={c.muted}>
+        <Label size={17} tone="muted">
           Turn your notes into knowledge.
         </Label>
         <Button
@@ -70,7 +64,7 @@ export default function Home() {
         Recent materials
       </Label>
       <Materials />
-      <Label center color={c.muted} size={12}>
+      <Label center tone="muted" size={12}>
         Preview · Sample materials and stats
       </Label>
     </Page>

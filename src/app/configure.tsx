@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { Circle, CircleCheck } from "lucide-react-native";
-import { Page, Label, s, c, Back, Button, Tap } from "../components/ui";
+import { Page, Label, c, Back, Button, Tap } from "../components/ui";
 import { useMaterial } from "../data/useMaterial";
 export default function Configure() {
   const { material, id, topics, exam } = useMaterial();
@@ -40,21 +40,17 @@ export default function Configure() {
       <Label bold size={26}>
         Create a quiz
       </Label>
-      <Label color={c.muted}>{material.title}</Label>
+      <Label tone="muted">{material.title}</Label>
       <Label bold size={19}>
         Mode
       </Label>
-      <View style={s.row}>
+      <View className="flex-row items-center gap-3">
         {["Practice", "Exam"].map((mode, i) => (
           <Tap
             key={mode}
             selected={isExam === !!i}
             onPress={() => setExam(!!i)}
-            style={[
-              s.card,
-              s.grow,
-              { backgroundColor: isExam === !!i ? c.mint : c.white },
-            ]}
+            className={`flex-1 rounded-card p-4 justify-center ${isExam === !!i ? "bg-mint" : "bg-white"}`}
           >
             <Label bold center>
               {mode}
@@ -62,7 +58,7 @@ export default function Configure() {
           </Tap>
         ))}
       </View>
-      <Label color={c.muted}>
+      <Label tone="muted">
         {isExam
           ? "Review your answers after you submit."
           : "Get feedback and explanations as you go."}
@@ -76,7 +72,7 @@ export default function Configure() {
         return (
           <Tap
             key={topic}
-            style={[s.card, s.row, { justifyContent: "flex-start" }]}
+            className="rounded-card bg-white p-4 flex-row items-center gap-3"
             selected={active}
             onPress={() =>
               setSelection(
@@ -91,7 +87,7 @@ export default function Configure() {
           </Tap>
         );
       })}
-      <Label color={c.muted} size={14}>
+      <Label tone="muted" size={14}>
         Preview uses sample multiple-choice questions.
       </Label>
     </Page>

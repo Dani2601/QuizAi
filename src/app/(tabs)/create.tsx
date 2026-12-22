@@ -1,4 +1,4 @@
-import { Page, Label, c } from "../../components/ui";
+import { Page, Label } from "../../components/ui";
 import { Materials } from "../../components/Materials";
 export default function Create() {
   return (
@@ -6,7 +6,7 @@ export default function Create() {
       <Label bold size={26}>
         Create a quiz
       </Label>
-      <Label color={c.muted}>Choose a sample material to get started.</Label>
+      <Label tone="muted">Choose a sample material to get started.</Label>
       <Materials choose />
     </Page>
   );
