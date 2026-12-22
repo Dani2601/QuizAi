@@ -10,6 +10,12 @@ QuizMe AI is an Android and iOS study app. The core journey is to bring in notes
 4. Follow the latest user request when it changes a default in this guide. For review or planning requests, provide the requested analysis without assuming permission to implement the feature.
 5. Verify the affected flow. Report what changed, how to reach it, checks run and remaining limitations. Distinguish preview behavior from live integrations.
 
+## Automated tests
+
+For UI or logic changes, add or update relevant tests in `tests/` outside the Expo Router tree. Use Jest with `jest-expo` and React Native Testing Library. Await renders and interactions. Prefer assertions about visible behavior and state transitions. Mock external boundaries such as navigation when needed.
+
+Run `npm run lint`, `npm run typecheck` and `npm run test:ci` before handing off changes. Report exact commands, failures and skipped checks. Component tests do not verify visual layout or real devices. See [the testing guide](README.md#checks).
+
 ## Current project map
 
 Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check `package.json` for installed versions. Paths below are relative to this frontend repository.
