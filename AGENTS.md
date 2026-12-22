@@ -57,9 +57,19 @@ Onboarding, authentication, uploads and real generation are pending. The intende
 
 When integration is requested, keep secrets and official scoring server-side, respect material ownership and withhold answer keys until disclosure is allowed. Never log private notes or credentials. Deployment and paid operations require explicit authorization.
 
+## Development workflow
+
+Before editing, read the repository conventions, inspect the relevant code and its callers, and follow existing patterns. Check `git status -sb` and preserve unrelated changes. Use a working branch and bring changes to `main` through a GitHub pull request.
+
+After each change, run relevant automated tests and the available lint and typecheck scripts. Report the exact commands and observed outcomes, including failures. Identify checks that were skipped, unavailable or blocked and explain why. Never infer a pass from an unrun check.
+
+When asked for a PR summary, inspect the actual diff against the intended base and follow [the PR format](docs/reference/merge-request-format.md). Return a copyable title and complete Markdown description with only verified results.
+
+Do not commit, push, open a PR or publish anything unless the user requests that action. A summary request authorizes drafting only.
+
 ## Verification
 
-For code changes, run `npm run typecheck` and `npm run lint`. Use `npm run web` for browser checks and `npx expo export --platform all` for cross-platform bundle checks when relevant. Report native device testing separately from exports.
+Run `npm run typecheck` and `npm run lint` from the frontend repository. Check `package.json` for available test scripts. Use `npm run web` for browser checks and `npx expo export --platform all` for cross-platform bundle checks when relevant. Report native device testing separately from exports.
 
 For quiz or navigation changes, try Home → Biology → Quiz → answer → explanation → results → retry. Also try Exam with a single topic and a wrong answer. Check that feedback stays hidden until submission and that returning Home works. For layout changes, inspect narrow and typical phone widths such as 320 and 390 px.
 
