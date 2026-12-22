@@ -24,6 +24,19 @@ The UI uses NativeWind 4 and Tailwind CSS 3. See the [styling guide](AGENTS.md#n
 
 ## Checks
 
-Run `npm run typecheck`, `npm run lint` and `npx expo export --platform all`. Native exports check bundling only. Test safe areas, scrolling and touch targets on devices before release.
+Run the same checks as GitHub Actions from the repository root with Node.js 26.
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm run test:ci
+```
+
+Use `npm test -- --watch` during development or `npm test -- tests/quiz.test.tsx` to run one file. Jest uses the Expo preset. React Native Testing Library exercises hooks and screen interactions under `tests/` without an emulator.
+
+The [Frontend CI workflow](.github/workflows/frontend.yml) runs on pull requests targeting `main` and pushes to `main`. To block merges on failures, add **Frontend checks** to the required status checks in the GitHub ruleset after the first run.
+
+Run `npx expo export --platform all` to check bundling. Test safe areas, scrolling and touch targets on devices before release.
 
 This preview omits onboarding, authentication, uploads, generation, storage and billing. Summary and Flashcards are marked as upcoming. The UI includes answer keys for local examples only.
