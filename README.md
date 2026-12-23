@@ -48,7 +48,18 @@ The progress animation is a demo. QuizMe AI does not upload files, perform OCR, 
 
 ## Study preview
 
-Open Biology from Home and select Quiz or Exam. Choose topics and start. You can also tap a topic on the material screen to practice just that topic. Practice gives immediate feedback. Exam lets you change your current selection until you advance and shows answers after submission. Results and review live only in the current session. Home and Progress show fixed example statistics.
+| Mode and topics | Settings | Preparation demo | Ready |
+| --- | --- | --- | --- |
+| ![Topics](docs/quiz-mode.png) | ![Settings](docs/quiz-settings.png) | ![Preparation](docs/quiz-preparing.png) | ![Ready](docs/quiz-ready.png) |
+
+1. Open Biology or Philippine History. Choose **Quiz** or **Exam**, or tap a topic to preselect it for practice.
+2. Choose topics and tap **Continue**. Each material has 20 local questions. Choose 5, 10, 15, 20 or a custom count up to the available number. Narrowing the topic or difficulty can reduce the count.
+3. **Mixed** targets 30% easy, 50% medium and 20% hard. Ten questions from a full bank give 3 easy, 5 medium and 2 hard. Smaller sets use whole questions and redistribute unavailable levels. Review the actual counts before starting.
+4. Select one or more formats. Questions rotate through the chosen formats, one format per question. Typed answers use exact wording or listed alternatives, ignoring case, accents and extra spaces.
+5. Shuffle defaults to on. The optional timer accepts 1–180 minutes for the entire session and starts when you begin answering the quiz. Expiry submits recorded answers and counts unanswered questions as incorrect.
+6. Tap **Generate quiz** or **Generate exam** to preview selection from the local bank. Cancel to keep editing, or review the summary and start. The animation is simulated.
+
+Practice gives feedback after each choice or **Check answer**. Exam allows changes to the current answer before advancing and withholds feedback until submission. **Try Again** resets the timer and keeps the same questions in the same order. Results are temporary. Home and Progress show fixed example statistics.
 
 ## Structure
 

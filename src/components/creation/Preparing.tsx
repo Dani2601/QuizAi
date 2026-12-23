@@ -9,7 +9,7 @@ import {
 import { CircleCheck, Circle } from "lucide-react-native";
 import { Bar, Label, Page, Tap, c } from "../ui";
 
-const stages = [
+const materialStages = [
   "Reading your material",
   "Identifying key concepts",
   "Preparing study tools",
@@ -18,11 +18,20 @@ export function Preparing({
   name,
   cancel,
   finish,
+  quiz,
 }: {
   name: string;
+  quiz?: { shuffle: boolean; exam: boolean };
   cancel: () => void;
   finish: () => void;
 }) {
+  const stages = quiz
+    ? [
+        "Collecting topics",
+        "Selecting questions",
+        quiz.shuffle ? "Shuffling questions" : "Checking settings",
+      ]
+    : materialStages;
   const { height, width } = useWindowDimensions();
   const [percent, setPercent] = useState(0);
   useEffect(() => {
@@ -60,11 +69,19 @@ export function Preparing({
             width: Math.min(330, width - 32),
             height: Math.min(224, height * 0.27),
           }}
-          source={require("../../../assets/onboarding/book.png")}
+          source={
+            quiz
+              ? require("../../../assets/quiz-checklist.png")
+              : require("../../../assets/onboarding/book.png")
+          }
         />
         <View className="gap-2">
           <Label center bold size={25}>
-            Preparing your material
+            {quiz
+              ? quiz.exam
+                ? "Preparing your exam"
+                : "Preparing your quiz"
+              : "Preparing your material"}
           </Label>
           <Label center tone="muted">
             {name}
@@ -91,7 +108,8 @@ export function Preparing({
           </View>
         ))}
         <Label center size={14} tone="muted">
-          This demo uses sample questions. Your material stays on this device.
+          This demo uses sample questions.
+          {!quiz && " Your material stays on this device."}
         </Label>
       </Page>
     </Modal>
