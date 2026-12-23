@@ -1,6 +1,7 @@
+import { router } from "expo-router";
 import { View } from "react-native";
 import { CircleUserRound } from "lucide-react-native";
-import { Page, Label, c } from "../../components/ui";
+import { Page, Label, c, Button } from "../../components/ui";
 export default function Profile() {
   return (
     <Page tab>
@@ -18,6 +19,7 @@ export default function Profile() {
         Explore the app with sample materials. Quiz results are temporary and
         stay on this device.
       </Label>
+      <Button title="Exit preview" onPress={() => router.dismissTo("/")} />
     </Page>
   );
 }

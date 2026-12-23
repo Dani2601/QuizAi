@@ -10,7 +10,7 @@ import {
 } from "lucide-react-native";
 import { c } from "../../components/ui";
 const tabs = [
-  ["index", "Home", House],
+  ["home", "Home", House],
   ["library", "Library", BookOpen],
   ["create", "Create", SquarePlus],
   ["progress", "Progress", ChartNoAxesColumn],
