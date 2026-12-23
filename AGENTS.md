@@ -22,6 +22,7 @@ Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check 
 
 | Work area | Start here |
 | --- | --- |
+| Splash screen and first-run tour | `src/components/onboarding/` and `assets/onboarding/` |
 | Font loading and root stack | `src/app/_layout.tsx` |
 | Home, Library, Create, Progress and Profile | `src/app/(tabs)/` and its `_layout.tsx` |
 | Material details and quiz setup | `src/app/material.tsx`, `src/app/configure.tsx` |
@@ -51,7 +52,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 
 ## Preview behavior to preserve
 
-- Home opens directly. The greeting uses Daniel as the sample profile name. Library searches local materials. Create starts with a material choice. Home and Progress use labeled sample statistics.
+- First launch shows the illustrated splash and a three-page tour. Skip and Get Started both save completion locally. Returning users bypass the tour. The greeting uses Daniel as the sample profile name. Library searches local materials. Create starts with a material choice. Home and Progress use labeled sample statistics.
 - Tapping a material topic opens practice setup with that topic selected. Topic selection controls the question count. An empty selection should prevent starting a quiz.
 - Practice locks each submitted answer, gives immediate feedback and offers an explanation. Exam allows changes to the current answer before advancing and withholds feedback until submission.
 - Results show the score and answer review. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.
@@ -59,7 +60,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 
 ## Roadmap context
 
-Onboarding, authentication, uploads and real generation are pending. The intended MVP connects private materials to source-based quizzes, results, saved questions and progress. Summaries, flashcards, spaced repetition, planning and gamification come later. These are future directions, not tasks to start automatically.
+Authentication, uploads and real generation are pending. The intended MVP connects private materials to source-based quizzes, results, saved questions and progress. Summaries, flashcards, spaced repetition, planning and gamification come later. These are future directions, not tasks to start automatically.
 
 When integration is requested, keep secrets and official scoring server-side, respect material ownership and withhold answer keys until disclosure is allowed. Never log private notes or credentials. Deployment and paid operations require explicit authorization.
 
