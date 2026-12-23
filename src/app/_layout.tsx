@@ -1,4 +1,5 @@
 import "../../global.css";
+import { SourceProvider } from "../components/creation/source";
 import { Launch } from "../components/onboarding/Launch";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -17,12 +18,14 @@ export default function Root() {
       <View className="flex-1 w-full max-w-[600px] self-center bg-bg">
         <StatusBar style="dark" />
         <Launch>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: c.bg },
-            }}
-          />
+          <SourceProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: c.bg },
+              }}
+            />
+          </SourceProvider>
         </Launch>
       </View>
     </View>

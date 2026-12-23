@@ -34,6 +34,18 @@ Use sample values only. The forms validate input locally with React Hook Form an
 - **Create Account** opens a sample code screen after validation. Enter the displayed six digits to finish the registration preview.
 - **Forgot password?** opens recovery. Choose **Preview Code**, enter the displayed code, and try the reset form. **New sample code** switches the example and clears the input.
 
+## Add study material
+
+| Add material | Review | Preparation demo | Study tools |
+| --- | --- | --- | --- |
+| ![Sources](docs/create-sources.png) | ![Editor](docs/create-review.png) | ![Progress](docs/create-progress.png) | ![Tools](docs/create-details.png) |
+
+Open **Create** or choose **Create Quiz** on Home. Select a PDF or an image, photograph notes with **Scan notes**, paste clipboard text, or write notes. If clipboard access is unavailable, paste directly into the editor. **Use a sample material** opens the Library.
+
+Review the title and subject, edit notes or replace the file, then tap **Prepare material**. PDF viewing uses the browser on web and the device share menu on mobile. **Cancel** returns to the draft. Leaving the review flow discards the draft. Files may remain in the device picker cache.
+
+The progress animation is a demo. QuizMe AI does not upload files, perform OCR, generate questions, or add drafts to the Library. The study tools use the existing Biology sample. To use camera and picker changes in a custom native build, rebuild it after installing dependencies.
+
 ## Study preview
 
 Open Biology from Home and select Quiz or Exam. Choose topics and start. You can also tap a topic on the material screen to practice just that topic. Practice gives immediate feedback. Exam lets you change your current selection until you advance and shows answers after submission. Results and review live only in the current session. Home and Progress show fixed example statistics.

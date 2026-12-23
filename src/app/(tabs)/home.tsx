@@ -1,14 +1,8 @@
+import { AppHeader } from "../../components/AppHeader";
 import { View } from "react-native";
 import { router } from "expo-router";
-import {
-  BookOpen,
-  CircleUserRound,
-  Flame,
-  Layers,
-  Plus,
-  Target,
-} from "lucide-react-native";
-import { Page, Label, IconButton, Tap, c } from "../../components/ui";
+import { Flame, Layers, Plus, Target } from "lucide-react-native";
+import { Page, Label, Tap, c } from "../../components/ui";
 import { Materials } from "../../components/Materials";
 import { StudyArt } from "../../components/StudyArt";
 
@@ -21,21 +15,7 @@ const stats = [
 export default function Home() {
   return (
     <Page tab>
-      <View className="flex-row items-center gap-2">
-        <View className="rounded-xl bg-forest p-2">
-          <BookOpen color={c.white} size={24} />
-        </View>
-        <View className="flex-1">
-          <Label size={21} bold>
-            QuizMe AI
-          </Label>
-        </View>
-        <IconButton
-          icon={CircleUserRound}
-          label="Open profile"
-          onPress={() => router.navigate("/profile")}
-        />
-      </View>
+      <AppHeader />
       <View className="gap-1">
         <Label size={30} bold>
           Hi, Daniel!
