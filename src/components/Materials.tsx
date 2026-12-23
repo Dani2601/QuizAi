@@ -1,6 +1,11 @@
 import { View } from "react-native";
 import { router } from "expo-router";
-import { FileText, ChevronRight, NotebookPen } from "lucide-react-native";
+import {
+  FileText,
+  ChevronRight,
+  NotebookPen,
+  ImageIcon,
+} from "lucide-react-native";
 import { materials } from "../data/materials";
 import { c, Label, Tap } from "./ui";
 
@@ -12,7 +17,7 @@ export function MaterialIcon({
   large?: boolean;
 }) {
   const pdf = type === "PDF Document";
-  const Icon = pdf ? FileText : NotebookPen;
+  const Icon = pdf ? FileText : type === "Image" ? ImageIcon : NotebookPen;
   return (
     <View
       className={`items-center justify-center ${large ? "w-16 h-20 rounded-2xl" : "w-10 h-12 rounded-xl"} ${pdf ? "bg-coral" : "bg-yellow"}`}

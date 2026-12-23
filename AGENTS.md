@@ -26,7 +26,8 @@ Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check 
 | Welcome, login, registration and recovery previews | `src/app/index.tsx`, `src/app/auth/` and `src/components/auth/` |
 | Font loading and root stack | `src/app/_layout.tsx` |
 | Home, Library, Create, Progress and Profile | `src/app/(tabs)/` and its `_layout.tsx` |
-| Material details and quiz setup | `src/app/material.tsx`, `src/app/configure.tsx` |
+| Source selection, review and preparation | `src/app/(tabs)/create.tsx`, `src/app/review.tsx` and `src/components/creation/` |
+| Material details and quiz setup | `src/app/material.tsx`, `src/components/MaterialDetails.tsx`, `src/app/configure.tsx` |
 | Active quiz and answer review | `src/app/quiz.tsx`, `src/components/Results.tsx` |
 | Shared visuals and material rows | `src/components/ui.tsx`, `src/components/Materials.tsx` |
 | Local examples and route selection | `src/data/materials.ts`, `src/data/useMaterial.ts` |
@@ -53,7 +54,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 
 ## Preview behavior to preserve
 
-- First launch shows the illustrated splash and a three-page tour. Skip and Get Started both save completion locally. Returning users bypass the tour. The greeting uses Daniel as the sample profile name. Library searches local materials. Create starts with a material choice. Home and Progress use labeled sample statistics.
+- First launch shows the illustrated splash and a three-page tour. Skip and Get Started both save completion locally. Returning users bypass the tour. The greeting uses Daniel as the sample profile name. Library searches local materials. Create supports local sources and a sample Library shortcut. Keep draft text and file URIs out of route params. Label preparation as a demo and identify the sample question source. Home and Progress use labeled sample statistics.
 - Tapping a material topic opens practice setup with that topic selected. Topic selection controls the question count. An empty selection should prevent starting a quiz.
 - Practice locks each submitted answer, gives immediate feedback and offers an explanation. Exam allows changes to the current answer before advancing and withholds feedback until submission.
 - Results show the score and answer review. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.

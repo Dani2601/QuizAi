@@ -17,7 +17,16 @@
           "imageWidth": 200,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Take a photo of your study notes.",
+          "photosPermission": "Select a photo of your study notes.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sharing"
     ]
   }
 }
