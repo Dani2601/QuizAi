@@ -10,7 +10,7 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 const open = () =>
   render(
     <Launch>
-      <Text>Home</Text>
+      <Text>Welcome</Text>
     </Launch>,
   );
 const press = async (label: string) =>
@@ -24,33 +24,33 @@ beforeEach(async () => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-test("new learners see all three pages before entering Home", async () => {
+test("new learners see all three pages before entering Welcome", async () => {
   const launch = await open();
   expect(await screen.findByText("Turn notes into knowledge")).toBeTruthy();
-  expect(screen.queryByText("Home")).toBeNull();
+  expect(screen.queryByText("Welcome")).toBeNull();
   await press("Next");
   expect(screen.getByText("Study smarter")).toBeTruthy();
   await press("Next");
   expect(screen.getByText("Track your improvement")).toBeTruthy();
   expect(screen.queryByText("Skip")).toBeNull();
   await press("Get Started");
-  expect(await screen.findByText("Home")).toBeTruthy();
+  expect(await screen.findByText("Welcome")).toBeTruthy();
   await launch.unmount();
   await open();
-  expect(await screen.findByText("Home")).toBeTruthy();
+  expect(await screen.findByText("Welcome")).toBeTruthy();
 });
 
 test("skipping the tour persists across launches", async () => {
   const launch = await open();
   await press("Skip");
-  expect(await screen.findByText("Home")).toBeTruthy();
+  expect(await screen.findByText("Welcome")).toBeTruthy();
   await launch.unmount();
   await open();
-  expect(await screen.findByText("Home")).toBeTruthy();
+  expect(await screen.findByText("Welcome")).toBeTruthy();
   expect(screen.queryByText("Next")).toBeNull();
 });
 
-test("unavailable local storage never blocks Home", async () => {
+test("unavailable local storage never blocks Welcome", async () => {
   jest
     .mocked(AsyncStorage.getItem)
     .mockRejectedValueOnce(new Error("read failed"));
@@ -60,7 +60,7 @@ test("unavailable local storage never blocks Home", async () => {
   const warning = jest.spyOn(console, "warn").mockImplementation(() => {});
   await open();
   await press("Skip");
-  expect(await screen.findByText("Home")).toBeTruthy();
+  expect(await screen.findByText("Welcome")).toBeTruthy();
   expect(warning).toHaveBeenCalledWith(
     expect.stringContaining("Could not save onboarding"),
   );

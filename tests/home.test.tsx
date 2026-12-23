@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
-import Home from "../src/app/(tabs)/index";
+import Home from "../src/app/(tabs)/home";
 
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn() },

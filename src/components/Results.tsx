@@ -17,7 +17,7 @@ export function Results({
       footer={
         <>
           <Button title="Try Again" onPress={retry} />
-          <Tap onPress={() => router.dismissTo("/")}>
+          <Tap onPress={() => router.dismissTo("/home")}>
             <Label bold center tone="forest">
               Back to Home
             </Label>

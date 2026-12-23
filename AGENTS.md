@@ -23,6 +23,7 @@ Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check 
 | Work area | Start here |
 | --- | --- |
 | Splash screen and first-run tour | `src/components/onboarding/` and `assets/onboarding/` |
+| Welcome, login, registration and recovery previews | `src/app/index.tsx`, `src/app/auth/` and `src/components/auth/` |
 | Font loading and root stack | `src/app/_layout.tsx` |
 | Home, Library, Create, Progress and Profile | `src/app/(tabs)/` and its `_layout.tsx` |
 | Material details and quiz setup | `src/app/material.tsx`, `src/app/configure.tsx` |
@@ -58,9 +59,13 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 - Results show the score and answer review. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.
 - Keep actions functional. Label unavailable tools clearly. Never simulate successful uploads, AI processing, payments or authentication. Show relevant empty, loading and failure states when implementing those flows.
 
+## Authentication UI scope
+
+Use email and password for login and registration. Keep email verification and password recovery in scope. Defer OAuth until explicitly requested. Omit Google and Apple sign-in buttons, social sign-in dividers and provider SDKs, even where earlier mockups show them. Keep dashboard shortcuts off Welcome and authentication screens. Only the public demo credentials in README.md should open Home from login. This is local navigation without a session. Welcome lives at `/` and the sample dashboard lives at `/home`. Use React Hook Form and Zod for local validation. Never store form credentials or include them in route params. Sample codes only demonstrate the UI and must never authorize access.
+
 ## Roadmap context
 
-Authentication, uploads and real generation are pending. The intended MVP connects private materials to source-based quizzes, results, saved questions and progress. Summaries, flashcards, spaced repetition, planning and gamification come later. These are future directions, not tasks to start automatically.
+Backend authentication, uploads and real generation are pending. The intended MVP connects private materials to source-based quizzes, results, saved questions and progress. Summaries, flashcards, spaced repetition, planning and gamification come later. These are future directions, not tasks to start automatically.
 
 When integration is requested, keep secrets and official scoring server-side, respect material ownership and withhold answer keys until disclosure is allowed. Never log private notes or credentials. Deployment and paid operations require explicit authorization.
 

@@ -14,7 +14,27 @@ Mint Minimal · Expo Router UI preview for iOS, Android and web. All content is 
 
 From this directory, run `npm ci` and then `npm start`. Press **i** for iOS Simulator, **a** for Android or **w** for web. Use `npm run web` to launch the browser directly.
 
-On first launch, swipe through the three welcome pages or tap **Next**. **Skip** and **Get Started** both open Home and save a local completion flag. To replay on web, remove only `quizme.onboarding.completed.v1` from the app origin’s local storage and reload. If storage is unavailable, the app remains usable and the tour may appear on the next launch.
+On first launch, swipe through the three welcome pages or tap **Next**. **Skip** and **Get Started** both open Welcome and save a local completion flag. To replay on web, remove only `quizme.onboarding.completed.v1` from the app origin’s local storage and reload. If storage is unavailable, the app remains usable and the tour may appear on the next launch.
+
+Welcome offers **Log In** and **Create Account**. For development, open the sample dashboard directly at `/home` on web.
+
+## Email-only UI preview
+
+| Welcome | Login | Registration |
+| --- | --- | --- |
+| ![Welcome](docs/auth-welcome.png) | ![Login](docs/auth-login.png) | ![Registration](docs/auth-register.png) |
+
+| Recovery | Sample code | Reset | Completion |
+| --- | --- | --- | --- |
+| ![Recovery](docs/auth-forgot.png) | ![Code](docs/auth-verify.png) | ![Reset](docs/auth-reset.png) | ![Completion](docs/auth-complete.png) |
+
+Use sample values only. The forms validate input locally with React Hook Form and Zod. The app does not send email, store credentials, create accounts, change passwords or start sessions.
+
+- **Log In** opens the sample dashboard with `demo@example.com` and `QuizMe123!`. Choose **Profile → Exit preview** to return to Welcome. These public demo values only control local navigation.
+- **Create Account** opens a sample code screen after validation. Enter the displayed six digits to finish the registration preview.
+- **Forgot password?** opens recovery. Choose **Preview Code**, enter the displayed code, and try the reset form. **New sample code** switches the example and clears the input.
+
+## Study preview
 
 Open Biology from Home and select Quiz or Exam. Choose topics and start. You can also tap a topic on the material screen to practice just that topic. Practice gives immediate feedback. Exam lets you change your current selection until you advance and shows answers after submission. Results and review live only in the current session. Home and Progress show fixed example statistics.
 
@@ -45,4 +65,4 @@ The [Frontend CI workflow](.github/workflows/frontend.yml) runs on pull requests
 
 Run `npx expo export --platform all` to check bundling. Test safe areas, scrolling and touch targets on devices before release.
 
-This preview omits authentication, uploads, generation, storage and billing. Summary and Flashcards are marked as upcoming. The UI includes answer keys for local examples only.
+This preview omits live authentication, uploads, generation, storage and billing. Summary and Flashcards are marked as upcoming. The UI includes answer keys for local examples only.
