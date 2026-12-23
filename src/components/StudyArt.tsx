@@ -23,7 +23,7 @@ export function StudyArt() {
         </LinearGradient>
         <LinearGradient id="paper" x1="0" y1="0" x2="1" y2="0">
           <Stop stopColor="#FFF4D3" />
-          <Stop offset=".55" stopColor="#FFFEF7" />
+          <Stop offset={0.55} stopColor="#FFFEF7" />
           <Stop offset="1" stopColor="#E9DDBB" />
         </LinearGradient>
       </Defs>
