@@ -18,7 +18,7 @@ export function Results({
         <>
           <Button title="Try Again" onPress={retry} />
           <Tap onPress={() => router.dismissTo("/")}>
-            <Label bold center tone="teal">
+            <Label bold center tone="forest">
               Back to Home
             </Label>
           </Tap>
@@ -29,7 +29,7 @@ export function Results({
         <Label center bold size={24}>
           Quiz complete!
         </Label>
-        <Label center size={40} bold tone="teal">
+        <Label center size={40} bold tone="forest">
           {Math.round((score / questions.length) * 100)}%
         </Label>
         <Label center>
@@ -40,7 +40,10 @@ export function Results({
         Answer review
       </Label>
       {questions.map((q, i) => (
-        <View key={q.prompt} className="rounded-card bg-white p-4 gap-2">
+        <View
+          key={q.prompt}
+          className="rounded-card border border-border bg-white p-4 gap-2"
+        >
           <Label bold>
             {i + 1}. {q.prompt}
           </Label>

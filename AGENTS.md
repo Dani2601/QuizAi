@@ -44,15 +44,15 @@ Keep route files focused on screen composition. Extract reusable controls and lo
 Inspect the closest preview before changing a layout. See [Home](docs/home390.png), [Material details](docs/material390.png) and [Practice](docs/quiz390.png). If the user provides a new reference, follow it for the requested change.
 
 - Reuse `Page`, `Label`, `Tap`, `IconButton`, `Button`, `Back` and `Bar` from `src/components/ui.tsx`. Use the `tone` and `size` props on `Label` for consistent typography.
-- Keep the warm off-white background, white surfaces, dark text and pastel groups. Use teal for branding, primary actions and progress. Reserve orange for prominent learning actions such as Next Question.
+- Keep the warm off-white background, white surfaces, dark text and pastel groups. Follow Mint Minimal with forest green for branding, primary actions and progress. Use the book and sprout illustration on Home and sage panels for study tools. Reserve orange for prominent learning actions such as Next Question.
 - Follow the 8-point spacing rhythm, 20–24 px card corners and 14–18 px button corners. Use 24–28 px page titles, 18–20 px section headings and 14–16 px body text.
 - Keep touch targets at least 44 px. Label icon buttons, pair color feedback with text or icons and support larger text. Check wrapping, keyboard overlap, scrolling and safe areas on small phones.
 - Keep the five tabs on main screens. Put focused study sessions on the root stack with tabs hidden. Keep the main action reachable without covering content.
 
 ## Preview behavior to preserve
 
-- Home opens directly. Library searches local materials. Create starts with a material choice. Home and Progress use labeled sample statistics.
-- Topic selection controls the question count. An empty selection should prevent starting a quiz.
+- Home opens directly. The greeting uses Daniel as the sample profile name. Library searches local materials. Create starts with a material choice. Home and Progress use labeled sample statistics.
+- Tapping a material topic opens practice setup with that topic selected. Topic selection controls the question count. An empty selection should prevent starting a quiz.
 - Practice locks each submitted answer, gives immediate feedback and offers an explanation. Exam allows changes to the current answer before advancing and withholds feedback until submission.
 - Results show the score and answer review. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.
 - Keep actions functional. Label unavailable tools clearly. Never simulate successful uploads, AI processing, payments or authentication. Show relevant empty, loading and failure states when implementing those flows.

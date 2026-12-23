@@ -27,11 +27,10 @@ const textSizes = {
 const tones = {
   ink: "text-ink",
   muted: "text-muted",
-  teal: "text-teal",
+  forest: "text-forest",
   error: "text-error",
   success: "text-success",
   white: "text-white",
-  espresso: "text-espresso",
 };
 export function Label({
   children,
@@ -102,19 +101,22 @@ export function Button({
   title,
   onPress,
   accent = false,
+  icon: Icon,
 }: {
   title: string;
   onPress: () => void;
   accent?: boolean;
+  icon?: LucideIcon;
 }) {
   return (
     <Tap
       onPress={onPress}
-      className={`justify-center rounded-button py-[15px] px-3 ${accent ? "bg-orange" : "bg-teal"}`}
+      className={`flex-row items-center gap-2 justify-center rounded-button py-[15px] px-3 ${accent ? "bg-orange" : "bg-forest"}`}
     >
-      <Label bold center tone={accent ? "espresso" : "white"}>
+      <Label bold center tone="white">
         {title}
       </Label>
+      {Icon && <Icon size={20} color={c.white} />}
     </Tap>
   );
 }

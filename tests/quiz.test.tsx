@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import Configure from "../src/app/configure";
 import Quiz from "../src/app/quiz";
+import Details from "../src/app/material";
 
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
@@ -47,7 +48,7 @@ test("practice locks the answer, explains it and resets on retry", async () => {
   expect(screen.queryByText("Not quite")).toBeNull();
   expect(screen.queryByText("View Results")).toBeNull();
   await press("Mitosis");
-  expect(screen.getByText("That's correct!")).toBeTruthy();
+  expect(screen.getByText("Correct!")).toBeTruthy();
 });
 
 test("exam hides feedback, accepts a revised answer and scores on submission", async () => {
@@ -56,7 +57,7 @@ test("exam hides feedback, accepts a revised answer and scores on submission", a
   await press("Ribosome");
   expect(screen.queryByText("Not quite")).toBeNull();
   await press("Nucleus");
-  expect(screen.queryByText("That's correct!")).toBeNull();
+  expect(screen.queryByText("Correct!")).toBeNull();
   expect(screen.queryByText("View explanation")).toBeNull();
   await press("Next Question");
   await press("Cytoplasm");
@@ -65,4 +66,22 @@ test("exam hides feedback, accepts a revised answer and scores on submission", a
   expect(screen.getByText("50%")).toBeTruthy();
   expect(screen.getByText("1 of 2 correct")).toBeTruthy();
   expect(screen.getByText("Your answer · Cytoplasm")).toBeTruthy();
+});
+
+test("a material topic opens practice setup with only that topic selected", async () => {
+  const details = await render(<Details />);
+  await press("Cell Division");
+  const topicParams = { id: 0, mode: "practice", topics: "1" };
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: "/configure",
+    params: topicParams,
+  });
+  await details.unmount();
+  params.mockReturnValue({ ...topicParams, id: "0" });
+  await render(<Configure />);
+  await press("Start Quiz · 1 question");
+  expect(router.push).toHaveBeenLastCalledWith({
+    pathname: "/quiz",
+    params: topicParams,
+  });
 });

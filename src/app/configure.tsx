@@ -5,9 +5,9 @@ import { Circle, CircleCheck } from "lucide-react-native";
 import { Page, Label, c, Back, Button, Tap } from "../components/ui";
 import { useMaterial } from "../data/useMaterial";
 export default function Configure() {
-  const { material, id, topics, exam } = useMaterial();
+  const { material, id, topics, selected, exam } = useMaterial();
   const [isExam, setExam] = useState(exam);
-  const [selection, setSelection] = useState(topics);
+  const [selection, setSelection] = useState(selected);
   const count = material.questions.filter((q) =>
     selection.includes(q.topic),
   ).length;
@@ -50,7 +50,7 @@ export default function Configure() {
             key={mode}
             selected={isExam === !!i}
             onPress={() => setExam(!!i)}
-            className={`flex-1 rounded-card p-4 justify-center ${isExam === !!i ? "bg-mint" : "bg-white"}`}
+            className={`flex-1 rounded-card border border-border p-4 justify-center ${isExam === !!i ? "bg-mint" : "bg-white"}`}
           >
             <Label bold center>
               {mode}
@@ -72,7 +72,7 @@ export default function Configure() {
         return (
           <Tap
             key={topic}
-            className="rounded-card bg-white p-4 flex-row items-center gap-3"
+            className="rounded-card border border-border bg-white p-4 flex-row items-center gap-3"
             selected={active}
             onPress={() =>
               setSelection(
@@ -82,7 +82,7 @@ export default function Configure() {
               )
             }
           >
-            <Icon size={21} color={active ? c.teal : c.muted} />
+            <Icon size={21} color={active ? c.forest : c.muted} />
             <Label>{topic}</Label>
           </Tap>
         );

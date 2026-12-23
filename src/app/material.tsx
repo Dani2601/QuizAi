@@ -1,59 +1,76 @@
 import { View } from "react-native";
 import { router } from "expo-router";
 import {
-  BookText,
+  BookOpen,
+  FileText,
   Layers,
   GraduationCap,
   ListChecks,
-  CircleCheck,
+  ChevronRight,
+  Play,
 } from "lucide-react-native";
 import { Page, Label, c, Tap, Button, Back } from "../components/ui";
+import { MaterialIcon } from "../components/Materials";
 import { useMaterial } from "../data/useMaterial";
+
+const tools = [
+  ["Summary", FileText, c.success, null, "Coming soon"],
+  ["Flashcards", Layers, c.amber, null, "Coming soon"],
+  ["Quiz", ListChecks, c.violet, "practice", "Practice with feedback."],
+  ["Exam", GraduationCap, c.blue, "exam", "Review after submission."],
+] as const;
+
 export default function Details() {
   const { material, id, topics } = useMaterial();
-  function start(mode = "practice") {
-    router.push({ pathname: "/configure", params: { id, mode } });
+  function start(mode = "practice", topic?: number) {
+    router.push({
+      pathname: "/configure",
+      params: {
+        id,
+        mode,
+        ...(topic === undefined ? {} : { topics: String(topic) }),
+      },
+    });
   }
   return (
-    <Page footer={<Button title="Start Studying" onPress={() => start()} />}>
+    <Page
+      footer={
+        <Button title="Start Studying" icon={Play} onPress={() => start()} />
+      }
+    >
       <Back />
-      <View className="p-[9px] bg-badge rounded-xl">
-        <Label tone="muted">{material.type}</Label>
+      <View className="flex-row items-center gap-4">
+        <MaterialIcon type={material.type} large />
+        <View className="flex-1 gap-1">
+          <Label bold size={24}>
+            {material.title}
+          </Label>
+          <Label tone="muted" size={14}>
+            Sample · {material.questions.length} questions
+          </Label>
+        </View>
       </View>
-      <Label bold size={26}>
-        {material.title}
-      </Label>
-      <Label tone="muted">22 December 2026 · Sample</Label>
-      <View className="rounded-panel bg-sage gap-2.5 p-3">
-        <Label bold size={17}>
-          Explore your material
+      <View className="rounded-panel bg-sage gap-3 p-3">
+        <Label bold size={21}>
+          Study tools
         </Label>
         <View className="flex-row flex-wrap gap-2">
-          {(
-            [
-              ["Summary", BookText, c.teal, null],
-              ["Flashcards", Layers, "#DA6241", null],
-              ["Quiz", ListChecks, "#C2770C", "practice"],
-              ["Exam", GraduationCap, "#65901B", "exam"],
-            ] as const
-          ).map(([title, Icon, color, mode]) => {
+          {tools.map(([title, Icon, color, mode, subtitle]) => {
             const content = (
               <>
-                <Icon size={23} color={color} />
+                <View className="flex-row items-center justify-between">
+                  <Icon size={26} color={color} />
+                  {mode && <ChevronRight size={18} color={c.muted} />}
+                </View>
                 <Label bold size={17}>
                   {title}
                 </Label>
-                <Label tone="muted" size={13}>
-                  {!mode
-                    ? "Coming soon"
-                    : mode === "exam"
-                      ? "Get prepared"
-                      : "Test yourself"}
+                <Label size={13} tone="muted">
+                  {subtitle}
                 </Label>
               </>
             );
-            const className =
-              "basis-[47%] grow p-3 rounded-card bg-white gap-2";
+            const className = "basis-[47%] grow rounded-2xl bg-white p-3 gap-1";
             return mode ? (
               <Tap
                 key={title}
@@ -70,15 +87,24 @@ export default function Details() {
           })}
         </View>
       </View>
-      <Label size={20} bold>
-        Available topics
-      </Label>
-      {topics.map((topic) => (
-        <View key={topic} className="flex-row items-center gap-3 py-[5px]">
-          <CircleCheck color={c.teal} size={17} />
-          <Label>{topic}</Label>
-        </View>
-      ))}
+      <View className="gap-2">
+        <Label bold size={20}>
+          Topics in this material
+        </Label>
+        {topics.map((topic, index) => (
+          <Tap
+            key={topic}
+            className="flex-row items-center gap-3 rounded-xl border border-border px-3 py-2"
+            onPress={() => start("practice", index)}
+          >
+            <BookOpen size={19} color={c.forest} />
+            <View className="flex-1">
+              <Label>{topic}</Label>
+            </View>
+            <ChevronRight size={18} color={c.muted} />
+          </Tap>
+        ))}
+      </View>
     </Page>
   );
 }
