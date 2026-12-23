@@ -22,7 +22,10 @@ export default function Progress() {
           ["Cell Division", 72],
         ] as const
       ).map(([topic, score]) => (
-        <View key={topic} className="rounded-card bg-white p-4 gap-2">
+        <View
+          key={topic}
+          className="rounded-card border border-border bg-white p-4 gap-2"
+        >
           <View className="flex-row items-center justify-between gap-2">
             <Label>{topic}</Label>
             <Label bold>{score}%</Label>

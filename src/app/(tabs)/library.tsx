@@ -13,7 +13,7 @@ export default function Library() {
         accessibilityLabel="Search materials"
         placeholder="Search materials"
         placeholderTextColor={c.muted}
-        className="rounded-card bg-white p-4 text-base text-ink"
+        className="rounded-card border border-border bg-white p-4 text-base text-ink"
         value={search}
         onChangeText={setSearch}
       />

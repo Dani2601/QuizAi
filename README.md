@@ -1,6 +1,6 @@
 # QuizMe AI
 
-Expo Router UI preview for iOS, Android and web. All content is local. No account, API key or server is required.
+Mint Minimal · Expo Router UI preview for iOS, Android and web. All content is local. No account, API key or server is required.
 
 | Home | Material | Practice |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Expo Router UI preview for iOS, Android and web. All content is local. No accoun
 
 From this directory, run `npm ci` and then `npm start`. Press **i** for iOS Simulator, **a** for Android or **w** for web. Use `npm run web` to launch the browser directly.
 
-Open Biology from Home and select Quiz or Exam. Choose topics and start. Practice gives immediate feedback. Exam lets you change your current selection until you advance and shows answers after submission. Results and review live only in the current session. Home and Progress show fixed example statistics.
+Open Biology from Home and select Quiz or Exam. Choose topics and start. You can also tap a topic on the material screen to practice just that topic. Practice gives immediate feedback. Exam lets you change your current selection until you advance and shows answers after submission. Results and review live only in the current session. Home and Progress show fixed example statistics.
 
 ## Structure
 

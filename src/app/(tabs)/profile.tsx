@@ -8,9 +8,9 @@ export default function Profile() {
         Profile
       </Label>
       <View className="rounded-panel items-center p-4 gap-4 bg-mint">
-        <CircleUserRound color={c.teal} size={64} />
+        <CircleUserRound color={c.forest} size={64} />
         <Label bold size={22}>
-          Student
+          Daniel
         </Label>
         <Label>Preview account</Label>
       </View>
