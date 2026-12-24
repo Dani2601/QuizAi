@@ -61,6 +61,17 @@ The progress animation is a demo. QuizMe AI does not upload files, perform OCR, 
 
 Practice gives feedback after each choice or **Check answer**. Exam allows changes to the current answer before advancing and withholds feedback until submission. **Try Again** resets the timer and keeps the same questions in the same order. Results are temporary. Home and Progress show fixed example statistics.
 
+## Interactive practice
+
+| Question | Correct | Explanation | Skipped questions |
+| --- | --- | --- | --- |
+| ![Practice question](docs/practice-question.png) | ![Correct answer](docs/quiz390.png) | ![Incorrect answer](docs/practice-incorrect.png) | ![Review list](docs/practice-skipped.png) |
+
+- Choose an option or use **Check answer** to submit a typed response. Submitted practice answers lock. Incorrect responses open the explanation automatically.
+- **Skip for now** keeps a typed draft without grading it. After the last question, select any skipped row or **Review skipped questions** to return to the first one. Original question numbers stay the same. The session timer continues during review. Finishing early or running out of time counts unanswered questions as incorrect.
+- Tap the ribbon to save or remove a question. In **Library → Bookmarked questions**, search by material, topic or prompt and open a single question in its saved format. Bookmarks are shared on this device and persist across demo sessions. They contain only sample material, question and format identifiers.
+- Closing unfinished practice asks for confirmation. Leaving discards answers and drafts. Bookmarks remain until removed or local app data is cleared.
+
 ## Structure
 
 The UI uses NativeWind 4 and Tailwind CSS 3. See the [styling guide](AGENTS.md#nativewind-styling) for component conventions. Restart Metro with `npx expo start --clear` after updating the styling configuration.
@@ -88,4 +99,4 @@ The [Frontend CI workflow](.github/workflows/frontend.yml) runs on pull requests
 
 Run `npx expo export --platform all` to check bundling. Test safe areas, scrolling and touch targets on devices before release.
 
-This preview omits live authentication, uploads, generation, storage and billing. Summary and Flashcards are marked as upcoming. The UI includes answer keys for local examples only.
+This preview omits live authentication, uploads, generation, cloud storage and billing. Summary and Flashcards are marked as upcoming. The UI includes answer keys for local examples only.

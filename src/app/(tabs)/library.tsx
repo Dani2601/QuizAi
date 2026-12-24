@@ -1,3 +1,4 @@
+import { BookmarkedQuestions } from "../../components/quiz/Bookmarks";
 import { TextInput } from "react-native";
 import { useState } from "react";
 import { Page, Label, c } from "../../components/ui";
@@ -18,6 +19,7 @@ export default function Library() {
         onChangeText={setSearch}
       />
       <Materials search={search} />
+      <BookmarkedQuestions search={search} />
     </Page>
   );
 }
