@@ -30,6 +30,7 @@ Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check 
 | Material details and quiz setup | `src/app/material.tsx`, `src/components/MaterialDetails.tsx`, `src/app/configure.tsx` |
 | Quiz settings and sample selection | `src/components/quiz/Settings.tsx`, `src/data/quizPlan.ts` |
 | Active quiz and answer review | `src/app/quiz.tsx`, `src/components/Results.tsx` |
+| Practice, skipped review and local bookmarks | `src/components/quiz/Practice.tsx`, `src/components/quiz/Bookmarks.tsx` and `src/app/(tabs)/library.tsx` |
 | Shared visuals and material rows | `src/components/ui.tsx`, `src/components/Materials.tsx` |
 | Local examples and route selection | `src/data/materials.ts`, `src/data/useMaterial.ts` |
 
@@ -58,7 +59,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 - First launch shows the illustrated splash and a three-page tour. Skip and Get Started both save completion locally. Returning users bypass the tour. The greeting uses Daniel as the sample profile name. Library searches local materials. Create supports local sources and a sample Library shortcut. Keep draft text and file URIs out of route params. Label preparation as a demo and identify the sample question source. Home and Progress use labeled sample statistics.
 - Tapping a material topic opens practice setup with that topic selected. Topic selection controls the question count. An empty selection should prevent starting a quiz.
 - Mixed difficulty targets 30% easy, 50% medium and 20% hard. Keep questions unique, respect topic filters and show actual counts before starting. Pass only local question indices, formats and settings to the quiz route. Retry preserves the plan and restarts the optional session timer.
-- Practice locks each submitted answer, gives immediate feedback and offers an explanation. Exam allows changes to the current answer before advancing and withholds feedback until submission.
+- Practice locks each submitted answer, opens explanations on mistakes and preserves skipped drafts by original question position. Keep the countdown running during review. Persist only bookmark identifiers for sample questions, never answers or drafts. Keep skip and bookmark controls exclusive to practice. Exam allows changes to the current answer before advancing and withholds feedback until submission.
 - Results show the score and answer review. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.
 - Keep actions functional. Label unavailable tools clearly. Never simulate successful uploads, AI processing, payments or authentication. Show relevant empty, loading and failure states when implementing those flows.
 

@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { type ComponentRef, ReactNode, type Ref } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -124,10 +124,12 @@ export function Page({
   children,
   footer,
   tab = false,
+  scrollRef,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   tab?: boolean;
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
   return (
     <SafeAreaView
@@ -137,6 +139,7 @@ export function Page({
       className="flex-1 bg-bg"
     >
       <ScrollView
+        ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="p-4 gap-4"
       >

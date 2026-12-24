@@ -1,11 +1,19 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
 import Configure from "../src/app/configure";
 import Quiz from "../src/app/quiz";
 import Details from "../src/app/material";
+import Library from "../src/app/(tabs)/library";
 
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+);
 jest.mock("expo-router", () => ({
-  router: { push: jest.fn() },
+  useFocusEffect: (effect: () => void) =>
+    require("react").useEffect(effect, [effect]),
+  usePreventRemove: () => jest.fn(),
+  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: jest.fn(),
 }));
 
@@ -19,7 +27,8 @@ const finish = async () =>
 const params = jest.mocked(useLocalSearchParams);
 const press = (text: string) => fireEvent.press(screen.getByText(text));
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   jest.clearAllMocks();
   params.mockReturnValue({ id: "0" });
 });
@@ -61,8 +70,10 @@ test("practice locks the answer, explains it and resets on retry", async () => {
   await press("Osmosis");
   await press("Mitosis");
   expect(screen.getByText("Not quite")).toBeTruthy();
-  await press("View explanation");
   expect(screen.getByText(/^During mitosis/)).toBeTruthy();
+  await press("Hide explanation");
+  expect(screen.queryByText(/^During mitosis/)).toBeNull();
+  await press("View explanation");
   await press("View Results");
   expect(screen.getByText("0%")).toBeTruthy();
   await press("Try Again");
@@ -179,4 +190,116 @@ test("timer expiry scores the latest exam draft, leaves blanks unanswered and re
   expect(screen.getByText("Your answer · Unanswered")).toBeTruthy();
   await press("Try Again");
   expect(screen.getByText("1:00")).toBeTruthy();
+});
+
+test("skipped drafts survive out-of-order review without losing later answers", async () => {
+  params.mockReturnValue({ plan: "0-2,1-0,2-3" });
+  await render(<Quiz />);
+  await fireEvent.changeText(screen.getByLabelText("Your answer"), "Nucleus");
+  await press("Skip for now");
+  await press("Mitosis");
+  await press("Next Question");
+  await press("Skip for now");
+  expect(screen.getByText("2 questions left")).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText(/Review question 3/));
+  await fireEvent.changeText(
+    screen.getByLabelText("Your answer"),
+    "mitochondria",
+  );
+  await press("Check answer");
+  await press("Review skipped questions");
+  expect(screen.getByText("1 question left")).toBeTruthy();
+  await press("Review skipped questions");
+  expect(screen.getByDisplayValue("Nucleus")).toBeTruthy();
+  await press("Check answer");
+  await press("View Results");
+  expect(screen.getByText("3 of 3 correct")).toBeTruthy();
+  await press("Try Again");
+  expect(screen.getByDisplayValue("")).toBeTruthy();
+});
+
+test("finish practice leaves skipped questions unanswered", async () => {
+  params.mockReturnValue({ plan: "0-1" });
+  await render(<Quiz />);
+  await press("Skip for now");
+  await press("Finish practice");
+  expect(screen.getByText("Your answer · Unanswered")).toBeTruthy();
+});
+
+test("timer continues on the skipped list", async () => {
+  jest.useFakeTimers();
+  params.mockReturnValue({ plan: "0-1,1-0", minutes: "1" });
+  await render(<Quiz />);
+  await press("True");
+  await press("Next Question");
+  await press("Skip for now");
+  expect(screen.getByText("1:00")).toBeTruthy();
+  await act(async () => {
+    jest.advanceTimersByTime(60000);
+  });
+  expect(screen.getByText("1 of 2 correct")).toBeTruthy();
+});
+
+test("closing practice requires confirmation and cancel keeps answers", async () => {
+  params.mockReturnValue({ plan: "0-0,1-0" });
+  await render(<Quiz />);
+  await press("Nucleus");
+  await fireEvent.press(screen.getByLabelText("Close quiz"));
+  await press("Keep practicing");
+  expect(screen.getByText("Correct!")).toBeTruthy();
+  expect(router.back).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByLabelText("Close quiz"));
+  await press("Leave practice");
+  expect(router.back).toHaveBeenCalled();
+});
+
+test("bookmarks survive a reordered session and can be removed", async () => {
+  params.mockReturnValue({ plan: "0-0,1-0" });
+  const first = await render(<Quiz />);
+  await fireEvent.press(screen.getByLabelText("Bookmark question"));
+  expect(await screen.findByLabelText("Remove bookmark")).toBeTruthy();
+  await first.unmount();
+  params.mockReturnValue({ plan: "1-0,0-0" });
+  await render(<Quiz />);
+  await press("Skip for now");
+  await fireEvent.press(await screen.findByLabelText("Remove bookmark"));
+  expect(await screen.findByLabelText("Bookmark question")).toBeTruthy();
+});
+
+test("bookmark failures do not prevent answers", async () => {
+  jest
+    .mocked(AsyncStorage.setItem)
+    .mockRejectedValueOnce(new Error("storage full"));
+  params.mockReturnValue({ plan: "0-0" });
+  await render(<Quiz />);
+  await fireEvent.press(screen.getByLabelText("Bookmark question"));
+  expect(await screen.findByText(/Couldn’t update bookmarks/)).toBeTruthy();
+  await press("Nucleus");
+  expect(screen.getByText("Correct!")).toBeTruthy();
+});
+
+test("exam has no practice-only controls", async () => {
+  params.mockReturnValue({ plan: "0-0", mode: "exam" });
+  await render(<Quiz />);
+  expect(screen.queryByLabelText("Bookmark question")).toBeNull();
+  expect(screen.queryByText("Skip for now")).toBeNull();
+  await press("Ribosome");
+  expect(screen.queryByText("Not quite")).toBeNull();
+  expect(screen.queryByText(/^The nucleus holds/)).toBeNull();
+});
+
+test("library reopens the bookmarked format as a single practice question", async () => {
+  params.mockReturnValue({ plan: "2-3" });
+  const quiz = await render(<Quiz />);
+  await fireEvent.press(await screen.findByLabelText("Bookmark question"));
+  await screen.findByLabelText("Remove bookmark");
+  await quiz.unmount();
+  await render(<Library />);
+  await screen.findByText("Bookmarked questions");
+  await fireEvent.changeText(screen.getByLabelText("Search materials"), "ATP");
+  await fireEvent.press(screen.getByText(/The organelle responsible/));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: "/quiz",
+    params: { id: "0", plan: "2-3", mode: "practice" },
+  });
 });
