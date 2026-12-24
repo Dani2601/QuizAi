@@ -1,3 +1,4 @@
+import { Answer, correct } from "../data/quizPlan";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { Page, Label, Button, Tap } from "./ui";
@@ -8,10 +9,10 @@ export function Results({
   retry,
 }: {
   questions: Question[];
-  answers: number[];
+  answers: Answer[];
   retry: () => void;
 }) {
-  const score = questions.filter((q, i) => q.correct === answers[i]).length;
+  const score = questions.filter((q, i) => correct(q, answers[i])).length;
   return (
     <Page
       footer={
@@ -47,8 +48,13 @@ export function Results({
           <Label bold>
             {i + 1}. {q.prompt}
           </Label>
-          {answers[i] !== q.correct && (
-            <Label tone="error">Your answer · {q.options[answers[i]]}</Label>
+          {!correct(q, answers[i]) && (
+            <Label tone="error">
+              Your answer ·{" "}
+              {typeof answers[i] === "number"
+                ? q.options[answers[i]]
+                : (answers[i] ?? "Unanswered")}
+            </Label>
           )}
           <Label tone="success">Correct · {q.options[q.correct]}</Label>
           <Label tone="muted">{q.explanation}</Label>

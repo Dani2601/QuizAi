@@ -5,6 +5,8 @@ export function useMaterial() {
     id?: string;
     mode?: string;
     topics?: string;
+    plan?: string;
+    minutes?: string;
   }>();
   const id = Number(params.id) || 0;
   const material = materials[id] ?? materials[0];
@@ -13,6 +15,8 @@ export function useMaterial() {
     params.topics?.split(",").includes(String(i)),
   );
   return {
+    plan: params.plan,
+    minutes: Number(params.minutes),
     material,
     id,
     topics,
