@@ -59,7 +59,7 @@ The progress animation is a demo. QuizMe AI does not upload files, perform OCR, 
 5. Shuffle defaults to on. The optional timer accepts 1–180 minutes for the entire session and starts when you begin answering the quiz. Expiry submits recorded answers and gives no credit for unanswered questions.
 6. Tap **Generate quiz** or **Generate exam** to preview selection from the local bank. Cancel to keep editing, or review the summary and start. The animation is simulated.
 
-Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. Completed attempts appear in **Progress → Quiz history**. Home and the sample statistics in Progress still show fixed examples.
+Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. Completed attempts appear in **Progress → Quiz history**. Home uses these saved attempts. The example statistics in Progress remain separate.
 
 ## Results and answer review
 
@@ -70,6 +70,16 @@ Practice gives feedback after each choice or **Check answer**. Exam lets you rev
 - Score counts correct answers out of all questions. Accuracy uses only submitted answers and shows a dash when none were submitted. Time stops at completion or the time limit.
 - Review your topic scores and a suggested topic to revisit. Filter answers by outcome, read explanations and bookmark questions for the Library. Exam flags stay separate.
 - **Retry incorrect** repeats only wrong answers in their original order and format. It excludes blanks. **Try Again** restores the full original set. Both restart the timer in the same study mode.
+
+## Home statistics
+
+Home refreshes from local history when you return to the tab. Clearing history resets the three cards.
+
+- **Attempts** counts completed practice quizzes, exams, timeouts and retries.
+- **Accuracy** divides correct answers by all answered questions across attempts. For example, 1/1 followed by 2/3 gives 75%. Blanks are excluded. A dash means no questions have been answered.
+- **Day streak** counts consecutive local dates with at least one submitted answer. Multiple attempts on the same day count once. Yesterday’s streak remains active through today. Missing a full day resets it.
+
+[Preview Home before your first attempt](docs/home-empty.png)
 
 ## Quiz history
 

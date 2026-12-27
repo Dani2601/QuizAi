@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Results } from "../components/Results";
 import { useBookmarks } from "../components/quiz/Bookmarks";
-import { useHistory } from "../components/quiz/History";
+import { useHistory } from "../data/useHistory";
 import { Button, Label, Page } from "../components/ui";
 import { materials } from "../data/materials";
 import { readPlan } from "../data/quizPlan";
