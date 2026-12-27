@@ -34,6 +34,19 @@ Use sample values only. The forms validate input locally with React Hook Form an
 - **Create Account** opens a sample code screen after validation. Enter the displayed six digits to finish the registration preview.
 - **Forgot password?** opens recovery. Choose **Preview Code**, enter the displayed code, and try the reset form. **New sample code** switches the example and clears the input.
 
+## Profile and settings
+
+Open **Profile** from the tab bar or tap your avatar on Home. Use sample details because everyone using this demo on the device shares one local profile.
+
+| Profile | Edit profile | Study preferences |
+| --- | --- | --- |
+| ![Learner profile](docs/profile.png) | ![Profile editor](docs/edit-profile.png) | ![Study preferences](docs/study-preferences.png) |
+
+- **Edit profile** lets you pick one of four illustrations and enter your name, education level, subjects and learning goal. Home uses your first name and avatar.
+- **Study preferences** sets the question count, difficulty, shuffle and 10-minute timer defaults for new material quizzes and exams. Short topics use the available count. You can still adjust each session. Flashcards have a separate shuffle preference.
+- Choose **Save changes** to apply edits or go back to discard them. **Restore study defaults** takes effect when saved.
+- **Reset profile** asks for confirmation before restoring Daniel and the original preferences. History, bookmarks, collections and flashcard ratings stay intact. **Exit preview** returns to Welcome and keeps local data.
+
 ## Add study material
 
 | Add material | Review | Preparation demo | Study tools |

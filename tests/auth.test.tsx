@@ -9,6 +9,9 @@ import Forgot from "../src/app/auth/forgot";
 import Reset from "../src/app/auth/reset";
 import Complete from "../src/app/auth/complete";
 
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+);
 jest.mock("expo-router", () => ({
   router: { push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() },
   useLocalSearchParams: jest.fn(),

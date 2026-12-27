@@ -1,3 +1,4 @@
+import { ProfileProvider } from "../data/profile";
 import "../../global.css";
 import { SourceProvider } from "../components/creation/source";
 import { Launch } from "../components/onboarding/Launch";
@@ -18,14 +19,16 @@ export default function Root() {
       <View className="flex-1 w-full max-w-[600px] self-center bg-bg">
         <StatusBar style="dark" />
         <Launch>
-          <SourceProvider>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: c.bg },
-              }}
-            />
-          </SourceProvider>
+          <ProfileProvider>
+            <SourceProvider>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: c.bg },
+                }}
+              />
+            </SourceProvider>
+          </ProfileProvider>
         </Launch>
       </View>
     </View>
