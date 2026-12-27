@@ -56,10 +56,20 @@ The progress animation is a demo. QuizMe AI does not upload files, perform OCR, 
 2. Choose topics and tap **Continue**. Each material has 20 local questions. Choose 5, 10, 15, 20 or a custom count up to the available number. Narrowing the topic or difficulty can reduce the count.
 3. **Mixed** targets 30% easy, 50% medium and 20% hard. Ten questions from a full bank give 3 easy, 5 medium and 2 hard. Smaller sets use whole questions and redistribute unavailable levels. Review the actual counts before starting.
 4. Select one or more formats. Questions rotate through the chosen formats, one format per question. Typed answers use exact wording or listed alternatives, ignoring case, accents and extra spaces.
-5. Shuffle defaults to on. The optional timer accepts 1–180 minutes for the entire session and starts when you begin answering the quiz. Expiry submits recorded answers and counts unanswered questions as incorrect.
+5. Shuffle defaults to on. The optional timer accepts 1–180 minutes for the entire session and starts when you begin answering the quiz. Expiry submits recorded answers and gives no credit for unanswered questions.
 6. Tap **Generate quiz** or **Generate exam** to preview selection from the local bank. Cancel to keep editing, or review the summary and start. The animation is simulated.
 
-Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. **Try Again** resets the timer and keeps the same questions in the same order. Results are temporary. Home and Progress show fixed example statistics.
+Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. Results are temporary. Home and Progress show fixed example statistics.
+
+## Results and answer review
+
+| Results | Filtered review |
+| --- | --- |
+| ![Score and topic performance](docs/results.png) | ![Incorrect answers and bookmarks](docs/answer-review.png) |
+
+- Score counts correct answers out of all questions. Accuracy uses only submitted answers and shows a dash when none were submitted. Time stops at completion or the time limit.
+- Review your topic scores and a suggested topic to revisit. Filter answers by outcome, read explanations and bookmark questions for the Library. Exam flags stay separate.
+- **Retry incorrect** repeats only wrong answers in their original order and format. It excludes blanks. **Try Again** restores the full original set. Both restart the timer in the same study mode.
 
 ## Interactive practice
 
@@ -68,7 +78,7 @@ Practice gives feedback after each choice or **Check answer**. Exam lets you rev
 | ![Practice question](docs/practice-question.png) | ![Correct answer](docs/quiz390.png) | ![Incorrect answer](docs/practice-incorrect.png) | ![Review list](docs/practice-skipped.png) |
 
 - Choose an option or use **Check answer** to submit a typed response. Submitted practice answers lock. Incorrect responses open the explanation automatically.
-- **Skip for now** keeps a typed draft without grading it. After the last question, select any skipped row or **Review skipped questions** to return to the first one. Original question numbers stay the same. The session timer continues during review. Finishing early or running out of time counts unanswered questions as incorrect.
+- **Skip for now** keeps a typed draft without grading it. After the last question, select any skipped row or **Review skipped questions** to return to the first one. Original question numbers stay the same. The session timer continues during review. Finishing early or running out of time gives no credit for unanswered questions.
 - Tap the ribbon to save or remove a question. In **Library → Bookmarked questions**, search by material, topic or prompt and open a single question in its saved format. Bookmarks are shared on this device and persist across demo sessions. They contain only sample material, question and format identifiers.
 - Closing unfinished practice asks for confirmation. Leaving discards answers and drafts. Bookmarks remain until removed or local app data is cleared.
 
