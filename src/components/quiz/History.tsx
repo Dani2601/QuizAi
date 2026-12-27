@@ -1,42 +1,11 @@
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
-import {
-  Attempt,
-  clearHistory,
-  describeAttempt,
-  loadHistory,
-} from "../../data/history";
+import { clearHistory, describeAttempt } from "../../data/history";
+import { useHistory } from "../../data/useHistory";
 import { materials } from "../../data/materials";
 import { c, Label, Tap } from "../ui";
-
-export function useHistory() {
-  const [items, setItems] = useState<Attempt[]>();
-  const [error, setError] = useState("");
-  const request = useRef(0);
-  const reload = useCallback(async () => {
-    const current = ++request.current;
-    setError("");
-    setItems(undefined);
-    try {
-      const list = await loadHistory();
-      if (current === request.current) setItems(list);
-    } catch {
-      if (current === request.current)
-        setError("Couldn’t load history on this device.");
-    }
-  }, []);
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-      return () => {
-        request.current++;
-      };
-    }, [reload]),
-  );
-  return { items, error, reload };
-}
 
 export function History() {
   const { items, error, reload } = useHistory();
