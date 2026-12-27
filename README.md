@@ -71,6 +71,24 @@ Practice gives feedback after each choice or **Check answer**. Exam lets you rev
 - Review your topic scores and a suggested topic to revisit. Filter answers by outcome, read explanations and bookmark questions for the Library. Exam flags stay separate.
 - **Retry incorrect** repeats only wrong answers in their original order and format. It excludes blanks. **Try Again** restores the full original set. Both restart the timer in the same study mode.
 
+## Study summaries and flashcards
+
+Open a material in **Library** and choose **Summary** to expand key concepts. Choose **Review this topic** to focus on one topic, or open **Flashcards** from the material to build a deck across topics. Drafts use the displayed sample material, so reviewing a draft updates that sample’s ratings.
+
+| Summary | Deck setup |
+| --- | --- |
+| ![Topic and key concepts](docs/summary.png) | ![Topics and card filters](docs/flashcards.png) |
+
+1. Select topics, choose **All cards**, **New** or **Needs review**, and optionally shuffle.
+2. Recall the answer, tap **Show answer**, then rate yourself **Again**, **Learning** or **Got it**.
+3. At the end, repeat the deck or choose **Review again** to revisit cards rated **Again** or **Learning**.
+
+| Prompt | Answer | Round results |
+| --- | --- | --- |
+| ![Flashcard prompt](docs/flashcard-question.png) | ![Answer and confidence options](docs/flashcard-answer.png) | ![Round results](docs/flashcard-complete.png) |
+
+Each rating replaces the previous rating for that card on this device. **New** shows unrated cards. **Needs review** includes **Again** and **Learning**. Reviews leave quiz accuracy, history and streaks unchanged.
+
 ## Home statistics
 
 Home refreshes from local history when you return to the tab. Clearing history resets the three cards.
@@ -208,4 +226,4 @@ The [Frontend CI workflow](.github/workflows/frontend.yml) runs on pull requests
 
 Run `npx expo export --platform all` to check bundling. Test safe areas, scrolling and touch targets on devices before release.
 
-This preview omits live authentication, uploads, generation, cloud storage and billing. Summary and Flashcards are marked as upcoming. The UI includes answer keys for local examples only.
+This preview omits live authentication, uploads, generation, cloud storage and billing. Summaries and flashcards use prewritten sample content. The UI includes answer keys for local examples only.
