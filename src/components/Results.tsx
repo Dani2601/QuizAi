@@ -6,10 +6,14 @@ import { Question } from "../data/materials";
 export function Results({
   questions,
   answers,
+  exam = false,
+  expired = false,
   retry,
 }: {
   questions: Question[];
-  answers: Answer[];
+  answers: (Answer | undefined)[];
+  exam?: boolean;
+  expired?: boolean;
   retry: () => void;
 }) {
   const score = questions.filter((q, i) => correct(q, answers[i])).length;
@@ -28,8 +32,13 @@ export function Results({
     >
       <View className="rounded-panel p-4 gap-4 bg-mint">
         <Label center bold size={24}>
-          Quiz complete!
+          {exam ? "Exam complete!" : "Quiz complete!"}
         </Label>
+        {exam && expired && (
+          <Label center>
+            Time’s up. Your answers were submitted automatically.
+          </Label>
+        )}
         <Label center size={40} bold tone="forest">
           {Math.round((score / questions.length) * 100)}%
         </Label>
