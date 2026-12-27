@@ -31,6 +31,7 @@ Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check 
 | Quiz settings and sample selection | `src/components/quiz/Settings.tsx`, `src/data/quizPlan.ts` |
 | Active quiz and answer review | `src/app/quiz.tsx`, `src/components/Results.tsx` |
 | Home statistics | `src/app/(tabs)/home.tsx`, `src/data/analytics.ts` and `src/data/useHistory.ts` |
+| Progress dashboard | `src/components/ProgressOverview.tsx`, `src/data/progress.ts` and `src/data/useToday.ts` |
 | Local attempt history | `src/data/history.ts`, `src/components/quiz/History.tsx`, `src/app/(tabs)/progress.tsx` and `src/app/attempt.tsx` |
 | Exam navigation, flagging and submission | `src/components/quiz/Exam.tsx` and `src/app/quiz.tsx` |
 | Practice, skipped review and local bookmarks | `src/components/quiz/Practice.tsx`, `src/components/quiz/Bookmarks.tsx` and `src/app/(tabs)/library.tsx` |
@@ -59,7 +60,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 
 ## Preview behavior to preserve
 
-- First launch shows the illustrated splash and a three-page tour. Skip and Get Started both save completion locally. Returning users bypass the tour. The greeting uses Daniel as the sample profile name. Library searches local materials. Create supports local sources and a sample Library shortcut. Keep draft text and file URIs out of route params. Label preparation as a demo and identify the sample question source. Home uses saved local attempts. Keep the example statistics in Progress labeled separately.
+- First launch shows the illustrated splash and a three-page tour. Skip and Get Started both save completion locally. Returning users bypass the tour. The greeting uses Daniel as the sample profile name. Library searches local materials. Create supports local sources and a sample Library shortcut. Keep draft text and file URIs out of route params. Label preparation as a demo and identify the sample question source. Home and Progress use saved local attempts. Keep date filters scoped to analytics and keep the complete history accessible.
 - Tapping a material topic opens practice setup with that topic selected. Topic selection controls the question count. An empty selection should prevent starting a quiz.
 - Mixed difficulty targets 30% easy, 50% medium and 20% hard. Keep questions unique, respect topic filters and show actual counts before starting. Pass only local question indices, formats and settings to the quiz route. Retry preserves the plan and restarts the optional session timer.
 - Practice locks each submitted answer, opens explanations on mistakes and preserves skipped drafts by original question position. Keep the countdown running during review. Bookmarks store only sample question identifiers, never answers or drafts. Keep practice bookmarks separate from temporary exam flags.

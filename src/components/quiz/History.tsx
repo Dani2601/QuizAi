@@ -3,12 +3,15 @@ import { View } from "react-native";
 import { router } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { clearHistory, describeAttempt } from "../../data/history";
-import { useHistory } from "../../data/useHistory";
+import type { useHistory } from "../../data/useHistory";
 import { materials } from "../../data/materials";
 import { c, Label, Tap } from "../ui";
 
-export function History() {
-  const { items, error, reload } = useHistory();
+export function History({
+  items,
+  error,
+  reload,
+}: ReturnType<typeof useHistory>) {
   const [limit, setLimit] = useState(5);
   const [confirm, setConfirm] = useState(false);
   const [failed, setFailed] = useState(false);

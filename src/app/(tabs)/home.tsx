@@ -1,7 +1,7 @@
 import { AppHeader } from "../../components/AppHeader";
-import { useCallback, useState } from "react";
-import { AppState, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { useToday } from "../../data/useToday";
+import { View } from "react-native";
+import { router } from "expo-router";
 import { Flame, Layers, Plus, Target } from "lucide-react-native";
 import { Page, Label, Tap, c } from "../../components/ui";
 import { Materials } from "../../components/Materials";
@@ -12,28 +12,7 @@ import { useHistory } from "../../data/useHistory";
 
 function DashboardStats() {
   const { items, error, reload } = useHistory();
-  const [now, setNow] = useState(() => new Date());
-  useFocusEffect(
-    useCallback(() => {
-      let timer: ReturnType<typeof setTimeout>;
-      function refreshDay() {
-        clearTimeout(timer);
-        const today = new Date();
-        setNow(today);
-        const midnight = new Date(today);
-        midnight.setHours(24, 0, 0, 0);
-        timer = setTimeout(refreshDay, midnight.getTime() - today.getTime());
-      }
-      refreshDay();
-      const listener = AppState.addEventListener("change", (state) => {
-        if (state === "active") refreshDay();
-      });
-      return () => {
-        clearTimeout(timer);
-        listener.remove();
-      };
-    }, []),
-  );
+  const now = useToday();
   if (error)
     return (
       <View className="rounded-card bg-sand p-3">
