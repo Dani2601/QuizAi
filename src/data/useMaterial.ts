@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { materials } from "./materials";
+import { materials, materialTopics } from "./materials";
 export function useMaterial() {
   const params = useLocalSearchParams<{
     id?: string;
@@ -10,7 +10,7 @@ export function useMaterial() {
   }>();
   const id = Number(params.id) || 0;
   const material = materials[id] ?? materials[0];
-  const topics = Array.from(new Set(material.questions.map((q) => q.topic)));
+  const topics = materialTopics(material);
   const selected = topics.filter((_, i) =>
     params.topics?.split(",").includes(String(i)),
   );

@@ -10,6 +10,12 @@ export type Question = {
   explanation: string;
 };
 export type Material = { title: string; type: string; questions: Question[] };
+export function materialTopics(material: Material) {
+  return Array.from(
+    new Set(material.questions.map((question) => question.topic)),
+  );
+}
+
 export const materials: Material[] = [
   {
     title: "Biology — Cell Structure",

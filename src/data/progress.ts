@@ -16,6 +16,8 @@ function tally() {
   return { correct: 0, answered: 0, blanks: 0 };
 }
 type Tally = ReturnType<typeof tally>;
+export type TopicStats = Tally & { material: number; name: string };
+
 function count(totals: Tally, outcome: Outcome) {
   if (outcome === "Unanswered") totals.blanks++;
   else {
@@ -65,7 +67,7 @@ export function progressStats(items: Attempt[], range: Range, now: Date) {
   const total = { attempts: 0, elapsed: 0, ...tally() };
   const previous = tally();
   const active = new Set<number>();
-  const topics = new Map<string, Tally>();
+  const topics = new Map<string, TopicStats>();
   for (const { item, day } of dated) {
     if (day > today || day < start - days) continue;
     if (day < start) {
@@ -82,9 +84,14 @@ export function progressStats(items: Attempt[], range: Range, now: Date) {
       count(total, outcome);
       count(bucket, outcome);
       const name = questions[index].topic;
-      const topic = topics.get(name) ?? tally();
+      const key = item.material + ":" + name;
+      const topic = topics.get(key) ?? {
+        ...tally(),
+        name,
+        material: item.material,
+      };
       count(topic, outcome);
-      topics.set(name, topic);
+      topics.set(key, topic);
     });
   }
   const current = accuracy(total);
@@ -93,7 +100,7 @@ export function progressStats(items: Attempt[], range: Range, now: Date) {
     total,
     activeDays: active.size,
     buckets,
-    topics: [...topics.entries()],
+    topics: [...topics.values()],
     width,
     change:
       current === null || prior === null || range === "All time"
