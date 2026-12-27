@@ -19,27 +19,36 @@ import { useBookmarks } from "../components/quiz/Bookmarks";
 
 export default function Quiz() {
   const { id, material, selected, exam, plan, minutes } = useMaterial();
-  const questions = useMemo<Item[]>(() => {
-    if (plan) return readPlan(material.questions, plan);
-    return material.questions
-      .filter((q) => selected.includes(q.topic))
-      .map((q) => ({ ...q, format: "Multiple choice" }));
-  }, [material, plan, selected]);
+  const [retryPlan, setRetryPlan] = useState<string>();
+  const activePlan =
+    retryPlan ??
+    plan ??
+    material.questions
+      .flatMap((q, i) => (selected.includes(q.topic) ? [i + "-0"] : []))
+      .join(",");
+  const questions = useMemo<Item[]>(
+    () => readPlan(material.questions, activePlan),
+    [material, activePlan],
+  );
+  const entries = activePlan.split(",");
   const [answers, setAnswers] = useState<(Answer | undefined)[]>([]);
   const [drafts, setDrafts] = useState<string[]>([]);
   const [stage, setStage] = useState<"first" | "skipped" | "review">("first");
-  const { saved, error, toggle } = useBookmarks(!exam);
 
   const duration =
     Number.isInteger(minutes) && minutes > 0 && minutes <= 180
       ? minutes * 60
       : 0;
-  const [deadline, setDeadline] = useState(() => Date.now() + duration * 1000);
+  const [started, setStarted] = useState(Date.now);
+  const [elapsed, setElapsed] = useState(0);
+  const deadline = started + duration * 1000;
   const [seconds, setSeconds] = useState(duration);
   const [index, setIndex] = useState(0);
   const [expanded, expand] = useState(false);
   const question = questions[index];
   const finished = !question;
+  const bookmarks = useBookmarks(!exam || finished);
+  const { saved, error, toggle } = bookmarks;
   const answer = answers[index];
   const reveal = answer !== undefined && !exam;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -57,6 +66,7 @@ export default function Quiz() {
       setSeconds(left);
       if (!left) {
         Keyboard.dismiss();
+        setElapsed(duration);
         setIndex(questions.length);
       }
     }
@@ -85,10 +95,14 @@ export default function Quiz() {
         answers={answers}
         exam={exam}
         expired={!!duration && seconds === 0}
-        retry={() => {
+        elapsed={elapsed}
+        bookmarks={bookmarks}
+        bookmarkIds={entries.map((entry) => id + ":" + entry)}
+        retry={(indices) => {
+          setRetryPlan(indices?.map((i) => entries[i]).join(","));
           setAnswers([]);
           setSeconds(duration);
-          setDeadline(Date.now() + duration * 1000);
+          setStarted(Date.now());
           setDrafts([]);
           setStage("first");
           expand(false);
@@ -106,6 +120,14 @@ export default function Quiz() {
   function open(i: number) {
     Keyboard.dismiss();
     expand(false);
+    if (i === questions.length) {
+      const now = Date.now();
+      const expired = duration > 0 && now >= deadline;
+      if (expired) setSeconds(0);
+      setElapsed(
+        expired ? duration : Math.max(0, Math.floor((now - started) / 1000)),
+      );
+    }
     setIndex(i);
   }
   function record(value: Answer | undefined, now: number) {
@@ -142,10 +164,7 @@ export default function Quiz() {
         finish={() => open(questions.length)}
       />
     );
-  const entry =
-    plan?.split(",")[index] ??
-    material.questions.findIndex((q) => q.prompt === question.prompt) + "-0";
-  const bookmark = id + ":" + entry;
+  const bookmark = id + ":" + entries[index];
 
   const right = isCorrect(question, answer);
   const typed =

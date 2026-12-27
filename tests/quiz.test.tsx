@@ -414,3 +414,79 @@ test.each(["navigator", "review", "submission", "exit"])(
     expect(screen.queryByText("Leave exam")).toBeNull();
   },
 );
+
+test("results distinguish accuracy from score and filter by original position", async () => {
+  params.mockReturnValue({ mode: "exam", plan: "0-0,1-2,2-0" });
+  await render(<Quiz />);
+  await press("Nucleus");
+  await press("Next");
+  await fireEvent.changeText(screen.getByLabelText("Your answer"), "plant");
+  await press("Next");
+  await press("Review exam");
+  await press("Submit exam");
+  await press("Confirm submission");
+  expect(screen.getByText("33%")).toBeTruthy();
+  expect(screen.getByText("Accuracy · 50%")).toBeTruthy();
+  expect(
+    screen.getByText("Review Cell Division next. You got 0 of 1 right."),
+  ).toBeTruthy();
+  await press("Incorrect (1)");
+  expect(screen.getByText("Your answer · plant")).toBeTruthy();
+  expect(screen.getByText(/^During mitosis/)).toBeTruthy();
+  expect(screen.queryByText("Correct · Nucleus")).toBeNull();
+  await tapLabel("Bookmark question 2");
+  await screen.findByLabelText("Remove bookmark for question 2");
+  expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+    "quizme.practice.bookmarks.v1",
+    '["0:1-2"]',
+  );
+  await press("Unanswered (1)");
+  expect(screen.getByText("Your answer · Unanswered")).toBeTruthy();
+  expect(screen.queryByText("Your answer · plant")).toBeNull();
+  await press("Correct (1)");
+  expect(screen.getByText("Correct · Nucleus")).toBeTruthy();
+  await press("All (3)");
+  await press("Retry incorrect (1)");
+  expect(screen.getByText("Question 1 of 1")).toBeTruthy();
+  expect(screen.getByLabelText("Your answer").props.value).toBe("");
+  await fireEvent.changeText(screen.getByLabelText("Your answer"), "mitosis");
+  await press("Review exam");
+  await press("Submit exam");
+  await press("Confirm submission");
+  expect(screen.getByText("1 of 1 correct")).toBeTruthy();
+  await screen.findByLabelText("Remove bookmark for question 1");
+  await press("Try Again");
+  expect(screen.getByText("Question 1 of 3")).toBeTruthy();
+});
+
+test("elapsed time freezes on completion and resets for practice retries", async () => {
+  jest.useFakeTimers();
+  params.mockReturnValue({ plan: "1-0" });
+  await render(<Quiz />);
+  await finish();
+  await press("Osmosis");
+  await press("View Results");
+  await finish();
+  await press("Correct (0)");
+  expect(screen.getByText("No correct answers.")).toBeTruthy();
+  expect(screen.getByText("Time · 0:05")).toBeTruthy();
+  await press("Retry incorrect (1)");
+  await press("Mitosis");
+  await press("View Results");
+  expect(screen.getByText("Time · 0:00")).toBeTruthy();
+  expect(screen.queryByText(/Retry incorrect/)).toBeNull();
+  expect(screen.getByText(/Perfect score/)).toBeTruthy();
+});
+
+test("timeout caps elapsed time and leaves accuracy undefined for an empty attempt", async () => {
+  jest.useFakeTimers();
+  params.mockReturnValue({ minutes: "1", mode: "exam", plan: "1-0" });
+  await render(<Quiz />);
+  await act(async () => {
+    jest.advanceTimersByTime(65000);
+  });
+  expect(screen.getByText("Time · 1:00")).toBeTruthy();
+  expect(screen.getByText("Accuracy · —")).toBeTruthy();
+  expect(screen.getByText("Unanswered (1)")).toBeTruthy();
+  expect(screen.queryByText(/Retry incorrect/)).toBeNull();
+});

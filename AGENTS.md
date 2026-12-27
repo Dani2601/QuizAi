@@ -62,7 +62,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 - Mixed difficulty targets 30% easy, 50% medium and 20% hard. Keep questions unique, respect topic filters and show actual counts before starting. Pass only local question indices, formats and settings to the quiz route. Retry preserves the plan and restarts the optional session timer.
 - Practice locks each submitted answer, opens explanations on mistakes and preserves skipped drafts by original question position. Keep the countdown running during review. Persist only bookmark identifiers for sample questions, never answers or drafts. Keep practice bookmarks separate from temporary exam flags.
 - Exam allows unanswered navigation and revisions across all questions. Preserve later answers when clearing earlier text. Keep the session timer running through navigation and confirmation. Reveal feedback only after confirmed submission or timeout. Reset flags on retry.
-- Results show the score and answer review. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.
+- Keep score (all questions) separate from accuracy (answered only) in `src/data/results.ts`. Retry incorrect excludes blanks. Try Again restores the original plan. Preserve bookmark identifiers across filtering and retries. Retry clears previous answers. Scores are temporary. Local answer keys are for sample questions only.
 - Keep actions functional. Label unavailable tools clearly. Never simulate successful uploads, AI processing, payments or authentication. Show relevant empty, loading and failure states when implementing those flows.
 
 ## Authentication UI scope
