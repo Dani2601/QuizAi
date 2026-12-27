@@ -59,7 +59,7 @@ The progress animation is a demo. QuizMe AI does not upload files, perform OCR, 
 5. Shuffle defaults to on. The optional timer accepts 1–180 minutes for the entire session and starts when you begin answering the quiz. Expiry submits recorded answers and gives no credit for unanswered questions.
 6. Tap **Generate quiz** or **Generate exam** to preview selection from the local bank. Cancel to keep editing, or review the summary and start. The animation is simulated.
 
-Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. Results are temporary. Home and Progress show fixed example statistics.
+Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. Completed attempts appear in **Progress → Quiz history**. Home and the sample statistics in Progress still show fixed examples.
 
 ## Results and answer review
 
@@ -70,6 +70,18 @@ Practice gives feedback after each choice or **Check answer**. Exam lets you rev
 - Score counts correct answers out of all questions. Accuracy uses only submitted answers and shows a dash when none were submitted. Time stops at completion or the time limit.
 - Review your topic scores and a suggested topic to revisit. Filter answers by outcome, read explanations and bookmark questions for the Library. Exam flags stay separate.
 - **Retry incorrect** repeats only wrong answers in their original order and format. It excludes blanks. **Try Again** restores the full original set. Both restart the timer in the same study mode.
+
+## Quiz history
+
+| Progress | Saved review |
+| --- | --- |
+| ![Local attempts](docs/history.png) | ![Saved results](docs/attempt.png) |
+
+- Choose **View quiz history** from results or open **Progress**. The newest five attempts appear first. Use **Show more attempts** to see older sessions.
+- Each completed practice quiz, submitted exam, timeout and completed retry creates a separate entry. Leaving early without finishing does not save an attempt.
+- Open a past attempt to review the score, elapsed time, accuracy, topic breakdown, grading and explanations. You can bookmark questions, repeat that set or retry only mistakes. Reviewing a result does not add another attempt.
+- History uses AsyncStorage on this device and is shared across demo sessions. It stores sample question and format identifiers, outcomes, mode, timer settings and timestamps. Your original responses and drafts are never saved. History does not sync across devices.
+- **Clear history → Delete all attempts** erases local history and keeps bookmarks and onboarding preferences.
 
 ## Interactive practice
 

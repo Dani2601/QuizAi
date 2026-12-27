@@ -1,3 +1,4 @@
+import { History } from "../../components/quiz/History";
 import { View } from "react-native";
 import { Page, Label, Bar } from "../../components/ui";
 export default function Progress() {
@@ -5,6 +6,10 @@ export default function Progress() {
     <Page tab>
       <Label bold size={26}>
         Study progress
+      </Label>
+      <History />
+      <Label size={20} bold>
+        Sample statistics
       </Label>
       <View className="rounded-panel p-4 gap-4 bg-yellow">
         <Label bold size={30}>
@@ -34,7 +39,7 @@ export default function Progress() {
         </View>
       ))}
       <Label tone="muted">
-        Sample history · Preview quizzes don’t change these stats.
+        These sample statistics are separate from your quiz history.
       </Label>
     </Page>
   );
