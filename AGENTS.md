@@ -37,6 +37,7 @@ Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check 
 | Exam navigation, flagging and submission | `src/components/quiz/Exam.tsx` and `src/app/quiz.tsx` |
 | Bookmark collections | `src/app/collections.tsx`, `src/data/bookmarkStore.ts`, `src/components/SavedChoice.tsx` and `tests/collections.test.tsx` |
 | Saved practice and session decoding | `src/app/saved-practice.tsx`, `src/data/sessionPlan.ts` and `src/data/savedQuestions.ts` |
+| Study tools | `src/app/summary.tsx`, `src/app/flashcards.tsx`, `src/components/FlashcardReview.tsx`, `src/data/flashcards.ts` and `tests/study.test.tsx` |
 | Saved Questions | `src/components/SavedQuestions.tsx`, `src/data/savedQuestions.ts` and `tests/library.test.tsx` |
 | Practice, skipped review and local bookmarks | `src/components/quiz/Practice.tsx`, `src/components/quiz/Bookmarks.tsx` and `src/app/(tabs)/library.tsx` |
 | Shared visuals and material rows | `src/components/ui.tsx`, `src/components/Materials.tsx` |
@@ -65,6 +66,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 ## Preview behavior to preserve
 
 - First launch shows the illustrated splash and a three-page tour. Skip and Get Started both save completion locally. Returning users bypass the tour. The greeting uses Daniel as the sample profile name. Library separates Materials and Saved Questions. Keep bookmark IDs and newest-first storage order stable. Search, filtering and sorting only change the visible list. Reopen one saved question in its original format and confirm removal from Library. Create supports local sources and a sample Library shortcut. Keep draft text and file URIs out of route params. Label preparation as a demo and identify the sample question source. Home and Progress use saved local attempts. Keep date filters scoped to analytics and keep the complete history accessible.
+- Summaries and flashcards use authored sample content. Disclose the source for drafts. Store only the latest confidence per card in AsyncStorage under `quizme.flashcards.v1.<materialId>`. Preserve material and question indices or migrate the storage key when reordering. Keep ratings separate from quiz history and analytics.
 - Tapping a material topic opens practice setup with that topic selected. Topic selection controls the question count. An empty selection should prevent starting a quiz.
 - Mixed difficulty targets 30% easy, 50% medium and 20% hard. Keep questions unique, respect topic filters and show actual counts before starting. Pass only local question indices, formats and settings to the quiz route. Retry preserves the plan and restarts the optional session timer.
 - Read legacy bookmark ID arrays. Store collection names and membership IDs with the ordered bookmarks in one write. Deleting a collection preserves bookmarks. Removing a bookmark clears its membership everywhere. Keep completed attempts independent of both actions.
@@ -82,7 +84,7 @@ Use email and password for login and registration. Keep email verification and p
 
 ## Roadmap context
 
-Backend authentication, uploads and real generation are pending. The intended MVP connects private materials to source-based quizzes, results, saved questions and progress. Summaries, flashcards, spaced repetition, planning and gamification come later. These are future directions, not tasks to start automatically.
+Backend authentication, uploads and real generation are pending. The intended MVP connects private materials to source-based quizzes, results, saved questions and progress. Spaced repetition, planning and gamification come later. These are future directions, not tasks to start automatically.
 
 When integration is requested, keep secrets and official scoring server-side, respect material ownership and withhold answer keys until disclosure is allowed. Never log private notes or credentials. Deployment and paid operations require explicit authorization.
 

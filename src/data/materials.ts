@@ -9,7 +9,13 @@ export type Question = {
   correct: number;
   explanation: string;
 };
-export type Material = { title: string; type: string; questions: Question[] };
+export type Material = {
+  title: string;
+  type: string;
+  overview: string;
+  summaries: Record<string, string>;
+  questions: Question[];
+};
 export function materialTopics(material: Material) {
   return Array.from(
     new Set(material.questions.map((question) => question.topic)),
@@ -19,6 +25,16 @@ export function materialTopics(material: Material) {
 export const materials: Material[] = [
   {
     title: "Biology — Cell Structure",
+    overview:
+      "A cell needs to control what enters, produce energy and pass on its DNA. Each job depends on structures working together.",
+    summaries: {
+      "Cell Structure":
+        "The membrane controls what enters and leaves. Inside, the nucleus stores DNA, the Golgi apparatus sorts proteins and lysosomes break down waste. Plant cells also rely on a rigid wall and a water-filled central vacuole for support.",
+      "Cell Division":
+        "During mitosis, chromosomes line up in metaphase and sister chromatids separate in anaphase. The spindle checkpoint helps prevent uneven separation. Cytokinesis divides the cytoplasm to form two daughter cells.",
+      "Cell Functions":
+        "Mitochondria supply ATP and ribosomes build proteins. Cells use ATP to move substances against a gradient. Water moves by osmosis, and channels can help molecules move down a gradient without ATP.",
+    },
     type: "PDF Document",
     questions: [
       {
@@ -259,6 +275,14 @@ export const materials: Material[] = [
   },
   {
     title: "Philippine History",
+    overview:
+      "Follow the path from the declaration at Kawit to the First Philippine Republic, then trace the story of Crisóstomo Ibarra through José Rizal’s two novels.",
+    summaries: {
+      Independence:
+        "Philippine independence was proclaimed in Kawit, Cavite, on June 12, 1898. Spain ceded the Philippines to the United States that December. The First Philippine Republic was inaugurated in Malolos in 1899. The United States recognized independence in 1946.",
+      Literature:
+        "José Rizal’s Noli Me Tangere follows Crisóstomo Ibarra, who hopes to improve his town through education. In the sequel, El Filibusterismo, he returns as the jeweler Simoun. Isagani foils his plot by throwing the lamp into the river.",
+    },
     type: "Study notes",
     questions: [
       {
