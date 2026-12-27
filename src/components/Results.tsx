@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
 import { Bookmark, Clock, Target } from "lucide-react-native";
 import Svg, { Circle } from "react-native-svg";
 import { Page, Label, Button, Tap, Bar, c } from "./ui";
-import { Question } from "../data/materials";
+import { materials, Question } from "../data/materials";
 import { Answer } from "../data/quizPlan";
-import { filters, Filter, summarize } from "../data/results";
+import { filters, Filter, grade, summarize } from "../data/results";
+import { Attempt, describeAttempt, saveAttempt } from "../data/history";
 import type { useBookmarks } from "./quiz/Bookmarks";
 
 function ScoreRing({ score }: { score: number }) {
@@ -46,28 +47,73 @@ function ScoreRing({ score }: { score: number }) {
   );
 }
 
+type Controls = {
+  questions: Question[];
+  bookmarks: ReturnType<typeof useBookmarks>;
+  retry: (indices?: number[]) => void;
+};
+
+type Completion = Controls &
+  Omit<Attempt, "id" | "completed" | "outcomes"> & {
+    answers: (Answer | undefined)[];
+  };
+
+// Only mount for a newly finished session. Opening history never writes an attempt.
+export function CompletedResults({
+  questions,
+  answers,
+  bookmarks,
+  retry,
+  ...details
+}: Completion) {
+  const [attempt] = useState<Attempt>(() => ({
+    ...details,
+    id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2),
+    completed: Date.now(),
+    outcomes: grade(questions, answers),
+  }));
+  const [failed, setFailed] = useState(false);
+  const [revision, retrySave] = useState(0);
+  useEffect(() => {
+    saveAttempt(attempt).catch(() => setFailed(true));
+  }, [attempt, revision]);
+  return (
+    <Results
+      questions={questions}
+      answers={answers}
+      attempt={attempt}
+      bookmarks={bookmarks}
+      retry={retry}
+      retrySave={
+        failed
+          ? () => {
+              setFailed(false);
+              retrySave((n) => n + 1);
+            }
+          : undefined
+      }
+    />
+  );
+}
+
 export function Results({
   questions,
   answers,
-  exam,
-  expired,
-  elapsed,
+  attempt,
   bookmarks,
-  bookmarkIds,
   retry,
-}: {
-  questions: Question[];
-  answers: (Answer | undefined)[];
-  exam: boolean;
-  expired: boolean;
-  elapsed: number;
-  bookmarks: ReturnType<typeof useBookmarks>;
-  bookmarkIds: string[];
-  retry: (indices?: number[]) => void;
+  retrySave,
+}: Controls & {
+  attempt: Attempt;
+  answers?: (Answer | undefined)[];
+  retrySave?: () => void;
 }) {
+  const { exam, expired, elapsed, outcomes, material, plan } = attempt;
+  const bookmarkIds = plan.split(",").map((entry) => material + ":" + entry);
+  const archived = !answers;
   const [filter, setFilter] = useState<Filter>("All");
   const { counts, rows, mistakes, breakdown, feedback, score, accuracy } =
-    summarize(questions, answers);
+    summarize(questions, outcomes);
   const time =
     Math.floor(elapsed / 60) + ":" + String(elapsed % 60).padStart(2, "0");
   return (
@@ -75,17 +121,38 @@ export function Results({
       footer={
         <>
           <Button title="Try Again" onPress={() => retry()} />
-          <Tap onPress={() => router.dismissTo("/home")}>
+          <Tap
+            onPress={() => router.dismissTo(archived ? "/progress" : "/home")}
+          >
             <Label bold center tone="forest">
-              Back to Home
+              {archived ? "Back to Progress" : "Back to Home"}
             </Label>
           </Tap>
         </>
       }
     >
       <Label center bold size={24}>
-        {exam ? "Exam complete!" : "Quiz complete!"}
+        {archived
+          ? materials[material].title
+          : exam
+            ? "Exam complete!"
+            : "Quiz complete!"}
       </Label>
+      {archived && (
+        <Label center tone="muted" size={14}>
+          {describeAttempt(attempt)}
+        </Label>
+      )}
+      {retrySave && (
+        <View className="rounded-card bg-coral p-3">
+          <Label tone="error">Couldn’t save this attempt on this device.</Label>
+          <Tap onPress={retrySave}>
+            <Label bold center>
+              Retry saving
+            </Label>
+          </Tap>
+        </View>
+      )}
       {expired && (
         <Label center>
           Time’s up. Your answers were submitted automatically.
@@ -148,6 +215,13 @@ export function Results({
           </Label>
         </Tap>
       )}
+      {!archived && !retrySave && (
+        <Tap onPress={() => router.dismissTo("/progress")}>
+          <Label bold center tone="forest">
+            View quiz history
+          </Label>
+        </Tap>
+      )}
       <Label bold size={21}>
         Answer review
       </Label>
@@ -178,7 +252,8 @@ export function Results({
       )}
       {rows
         .filter(({ status }) => filter === "All" || filter === status)
-        .map(({ question: q, index, answer, status }) => {
+        .map(({ question: q, index, status }) => {
+          const answer = answers?.[index];
           const id = bookmarkIds[index];
           const saved = bookmarks.saved?.includes(id);
           return (
@@ -211,7 +286,7 @@ export function Results({
               <Label bold>
                 {index + 1}. {q.prompt}
               </Label>
-              {status !== "Correct" && (
+              {!archived && status !== "Correct" && (
                 <Label tone={status === "Incorrect" ? "error" : "muted"}>
                   Your answer ·{" "}
                   {typeof answer === "number"

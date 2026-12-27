@@ -4,10 +4,20 @@ import { Answer, correct } from "./quizPlan";
 export const filters = ["All", "Correct", "Incorrect", "Unanswered"] as const;
 export type Filter = (typeof filters)[number];
 
-export function summarize(
+export type Outcome = Exclude<Filter, "All">;
+
+export function grade(
   questions: Question[],
   answers: (Answer | undefined)[],
-) {
+): Outcome[] {
+  return questions.map((question, index) => {
+    const answer = answers[index];
+    if (answer === undefined) return "Unanswered";
+    return correct(question, answer) ? "Correct" : "Incorrect";
+  });
+}
+
+export function summarize(questions: Question[], outcomes: Outcome[]) {
   const topics = new Map<
     string,
     { name: string; hits: number; total: number }
@@ -20,13 +30,7 @@ export function summarize(
   };
   const mistakes: number[] = [];
   const rows = questions.map((question, index) => {
-    const answer = answers[index];
-    const status =
-      answer === undefined
-        ? "Unanswered"
-        : correct(question, answer)
-          ? "Correct"
-          : "Incorrect";
+    const status = outcomes[index];
     counts[status]++;
     if (status === "Incorrect") mistakes.push(index);
     const name = question.topic;
@@ -34,7 +38,7 @@ export function summarize(
     topic.total++;
     if (status === "Correct") topic.hits++;
     topics.set(name, topic);
-    return { question, index, answer, status };
+    return { question, index, status };
   });
 
   const breakdown = [...topics.values()];

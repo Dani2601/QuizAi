@@ -11,7 +11,7 @@ import {
 } from "lucide-react-native";
 import { Page, Bar, Label, c, Tap, Button } from "../components/ui";
 import { useMaterial } from "../data/useMaterial";
-import { Results } from "../components/Results";
+import { CompletedResults } from "../components/Results";
 import { Answer, correct as isCorrect, readPlan, Item } from "../data/quizPlan";
 import { PracticeHeader, SkippedQuestions } from "../components/quiz/Practice";
 import { Exam } from "../components/quiz/Exam";
@@ -90,14 +90,16 @@ export default function Quiz() {
     );
   if (!question)
     return (
-      <Results
+      <CompletedResults
+        material={id}
+        plan={activePlan}
+        minutes={duration / 60}
         questions={questions}
         answers={answers}
         exam={exam}
         expired={!!duration && seconds === 0}
         elapsed={elapsed}
         bookmarks={bookmarks}
-        bookmarkIds={entries.map((entry) => id + ":" + entry)}
         retry={(indices) => {
           setRetryPlan(indices?.map((i) => entries[i]).join(","));
           setAnswers([]);

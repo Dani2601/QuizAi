@@ -2,6 +2,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
 import Configure from "../src/app/configure";
+import AttemptReview from "../src/app/attempt";
+import Progress from "../src/app/(tabs)/progress";
+import { loadHistory, saveAttempt } from "../src/data/history";
 import Quiz from "../src/app/quiz";
 import Details from "../src/app/material";
 import Library from "../src/app/(tabs)/library";
@@ -13,7 +16,12 @@ jest.mock("expo-router", () => ({
   useFocusEffect: (effect: () => void) =>
     require("react").useEffect(effect, [effect]),
   usePreventRemove: () => jest.fn(),
-  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
+  router: {
+    replace: jest.fn(),
+    push: jest.fn(),
+    back: jest.fn(),
+    canGoBack: () => true,
+  },
   useLocalSearchParams: jest.fn(),
 }));
 
@@ -489,4 +497,124 @@ test("timeout caps elapsed time and leaves accuracy undefined for an empty attem
   expect(screen.getByText("Accuracy · —")).toBeTruthy();
   expect(screen.getByText("Unanswered (1)")).toBeTruthy();
   expect(screen.queryByText(/Retry incorrect/)).toBeNull();
+});
+
+test("history reopens a completed exam without saving raw responses or duplicating the attempt", async () => {
+  params.mockReturnValue({ plan: "0-0,1-2,2-0", mode: "exam", minutes: "5" });
+  const quiz = await render(<Quiz />);
+  await press("Nucleus");
+  await press("Next");
+  await fireEvent.changeText(
+    screen.getByLabelText("Your answer"),
+    "private response",
+  );
+  await press("Next");
+  await press("Review exam");
+  expect(await loadHistory()).toEqual([]);
+  await press("Submit exam");
+  await press("Confirm submission");
+  await quiz.unmount();
+  const [attempt] = await loadHistory();
+  expect(attempt.outcomes).toEqual(["Correct", "Incorrect", "Unanswered"]);
+  expect(JSON.stringify(attempt)).not.toContain("private response");
+  expect(attempt).not.toHaveProperty("answers");
+  const progress = await render(<Progress />);
+  await fireEvent.press(await screen.findByText("1 of 3 correct"));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: "/attempt",
+    params: { attemptId: attempt.id },
+  });
+  await progress.unmount();
+  params.mockReturnValue({ attemptId: attempt.id });
+  await render(<AttemptReview />);
+  await screen.findByText("33%");
+  expect(screen.getByText("Accuracy · 50%")).toBeTruthy();
+  await press("Incorrect (1)");
+  expect(screen.getByText(/^During mitosis/)).toBeTruthy();
+  expect(screen.queryByText(/Your answer ·/)).toBeNull();
+  await press("Retry incorrect (1)");
+  expect(router.replace).toHaveBeenCalledWith({
+    pathname: "/quiz",
+    params: { id: 0, plan: "1-2", mode: "exam", minutes: 5 },
+  });
+  expect(await loadHistory()).toEqual([attempt]);
+});
+
+test("completed retries are newest first and clearing history preserves bookmarks", async () => {
+  params.mockReturnValue({ plan: "1-0" });
+  const quiz = await render(<Quiz />);
+  await tapLabel("Bookmark question");
+  await screen.findByLabelText("Remove bookmark");
+  await press("Osmosis");
+  await press("View Results");
+  await press("Try Again");
+  await press("Mitosis");
+  await press("View Results");
+  await quiz.unmount();
+  expect((await loadHistory()).map((a) => a.outcomes)).toEqual([
+    ["Correct"],
+    ["Incorrect"],
+  ]);
+  await render(<Progress />);
+  await fireEvent.press(await screen.findByText("Clear history"));
+  await press("Cancel");
+  expect(await loadHistory()).toHaveLength(2);
+  await press("Clear history");
+  await press("Delete all attempts");
+  await screen.findByText("No attempts yet");
+  expect(await loadHistory()).toEqual([]);
+  expect(await AsyncStorage.getItem("quizme.practice.bookmarks.v1")).toBe(
+    '["0:1-0"]',
+  );
+});
+
+test("abandoning practice does not save an attempt", async () => {
+  params.mockReturnValue({ plan: "0-0,1-0" });
+  const quiz = await render(<Quiz />);
+  await press("Nucleus");
+  await quiz.unmount();
+  expect(await loadHistory()).toEqual([]);
+});
+
+test("an expired exam saves once even when the same write is repeated", async () => {
+  jest.useFakeTimers();
+  params.mockReturnValue({ plan: "1-0", mode: "exam", minutes: "1" });
+  await render(<Quiz />);
+  await act(async () => {
+    jest.advanceTimersByTime(61000);
+  });
+  const [attempt] = await loadHistory();
+  expect(attempt).toMatchObject({
+    expired: true,
+    elapsed: 60,
+    outcomes: ["Unanswered"],
+  });
+  await saveAttempt(attempt);
+  expect(await loadHistory()).toHaveLength(1);
+});
+
+test("a failed write leaves results visible and can be retried", async () => {
+  params.mockReturnValue({ plan: "1-0" });
+  await render(<Quiz />);
+  await press("Mitosis");
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error("full"));
+  await press("View Results");
+  await screen.findByText("Retry saving");
+  expect(screen.getByText("1 of 1 correct")).toBeTruthy();
+  await press("Retry saving");
+  expect(await loadHistory()).toHaveLength(1);
+});
+
+test("malformed history can be cleared and missing attempts have a return action", async () => {
+  await AsyncStorage.setItem("quizme.history.v1", "invalid");
+  const progress = await render(<Progress />);
+  await screen.findByText("Reload history");
+  await press("Clear history");
+  await press("Delete all attempts");
+  await screen.findByText("No attempts yet");
+  await progress.unmount();
+  params.mockReturnValue({ attemptId: "missing" });
+  await render(<AttemptReview />);
+  await screen.findByText("This attempt is unavailable.");
+  expect(screen.getByText("Back to Progress")).toBeTruthy();
 });
