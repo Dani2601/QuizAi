@@ -3,8 +3,7 @@ import { Results } from "../components/Results";
 import { useBookmarks } from "../components/quiz/Bookmarks";
 import { useHistory } from "../data/useHistory";
 import { Button, Label, Page } from "../components/ui";
-import { materials } from "../data/materials";
-import { readPlan } from "../data/quizPlan";
+import { readSession } from "../data/sessionPlan";
 
 export default function AttemptReview() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
@@ -29,7 +28,7 @@ export default function AttemptReview() {
   return (
     <Results
       attempt={attempt}
-      questions={readPlan(materials[material].questions, plan)}
+      questions={readSession(material, plan)}
       bookmarks={bookmarks}
       retry={(indices) =>
         router.replace({

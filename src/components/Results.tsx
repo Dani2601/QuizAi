@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { Bookmark, Clock, Target } from "lucide-react-native";
 import Svg, { Circle } from "react-native-svg";
 import { Page, Label, Button, Tap, Bar, c } from "./ui";
-import { materials, Question } from "../data/materials";
+import { sessionTitle, type SessionItem } from "../data/sessionPlan";
 import { Answer } from "../data/quizPlan";
 import { filters, Filter, grade, summarize } from "../data/results";
 import { Attempt, describeAttempt, saveAttempt } from "../data/history";
@@ -48,7 +48,7 @@ function ScoreRing({ score }: { score: number }) {
 }
 
 type Controls = {
-  questions: Question[];
+  questions: SessionItem[];
   bookmarks: ReturnType<typeof useBookmarks>;
   retry: (indices?: number[]) => void;
 };
@@ -108,8 +108,7 @@ export function Results({
   answers?: (Answer | undefined)[];
   retrySave?: () => void;
 }) {
-  const { exam, expired, elapsed, outcomes, material, plan } = attempt;
-  const bookmarkIds = plan.split(",").map((entry) => material + ":" + entry);
+  const { exam, expired, elapsed, outcomes, material } = attempt;
   const archived = !answers;
   const [filter, setFilter] = useState<Filter>("All");
   const { counts, rows, mistakes, breakdown, feedback, score, accuracy } =
@@ -133,7 +132,7 @@ export function Results({
     >
       <Label center bold size={24}>
         {archived
-          ? materials[material].title
+          ? sessionTitle(material)
           : exam
             ? "Exam complete!"
             : "Quiz complete!"}
@@ -254,7 +253,7 @@ export function Results({
         .filter(({ status }) => filter === "All" || filter === status)
         .map(({ question: q, index, status }) => {
           const answer = answers?.[index];
-          const id = bookmarkIds[index];
+          const id = questions[index].bookmarkId;
           const saved = bookmarks.saved?.includes(id);
           return (
             <View
@@ -283,6 +282,12 @@ export function Results({
                   </Tap>
                 )}
               </View>
+              {material === "saved" && (
+                <Label size={13} tone="muted">
+                  {sessionTitle(questions[index].materialId)} ·{" "}
+                  {questions[index].format}
+                </Label>
+              )}
               <Label bold>
                 {index + 1}. {q.prompt}
               </Label>

@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { clearHistory, describeAttempt } from "../../data/history";
 import type { useHistory } from "../../data/useHistory";
-import { materials } from "../../data/materials";
+import { sessionTitle } from "../../data/sessionPlan";
 import { c, Label, Tap } from "../ui";
 
 export function History({
@@ -71,7 +71,7 @@ export function History({
                 }
                 className="rounded-card border border-border bg-white p-4 gap-2"
               >
-                <Label bold>{materials[item.material].title}</Label>
+                <Label bold>{sessionTitle(item.material)}</Label>
                 <Label size={13} tone="muted">
                   {describeAttempt(item)}
                 </Label>

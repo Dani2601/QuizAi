@@ -15,12 +15,13 @@ export function useMaterial() {
     params.topics?.split(",").includes(String(i)),
   );
   return {
+    fromSaved: params.id === "saved",
     plan: params.plan,
     minutes: Number(params.minutes),
     material,
     id,
     topics,
     selected: selected.length ? selected : topics,
-    exam: params.mode === "exam",
+    exam: params.id !== "saved" && params.mode === "exam",
   };
 }
