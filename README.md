@@ -119,6 +119,45 @@ Progress uses the selected date range to suggest one topic. Suggestions are calc
 - History uses AsyncStorage on this device and is shared across demo sessions. It stores sample question and format identifiers, outcomes, mode, timer settings and timestamps. Your original responses and drafts are never saved. History does not sync across devices.
 - **Clear history → Delete all attempts** erases local history and keeps bookmarks and onboarding preferences.
 
+## Saved Questions
+
+Open **Library → Saved Questions** to browse bookmarks. **Materials** keeps its own search field.
+
+| Saved questions | Filters |
+| --- | --- |
+| ![Bookmarked questions](docs/library-saved.png) | ![Saved question filters](docs/library-filters.png) |
+
+- Bookmark a question in Practice or answer review. The Library shows the number saved and the number matching your search.
+- Search by question text, topic or material. Combine material, difficulty and question type filters. Tap a selected filter to turn it off or use **Reset filters**.
+- Tap **Newest first** to switch to **Oldest first**. Sorting uses the existing bookmark order on this device.
+- Tap the question to practice it in its original format. Tap the ribbon and confirm **Remove** to delete only that saved format. Saved quiz history stays intact.
+
+### Bookmark collections
+
+Open **Library → Saved Questions → Collections**. Choose **New collection**, enter a unique name and select any saved questions. A collection can start empty. A question can belong to multiple collections.
+
+| Collections | New collection |
+| --- | --- |
+| ![Collection list](docs/collections.png) | ![Select saved questions](docs/collection-editor.png) |
+
+- Use the pencil to rename a collection or change its questions. Removing a question here keeps it in the Library and other collections.
+- **Practice collection** opens the same selection, count and shuffle controls as saved practice. Completed sessions appear in Progress as **Saved Questions**.
+- Confirming deletion removes only that collection. Removing a bookmark from the Library, Practice or results removes that saved format from every collection. Both actions preserve previous attempts.
+- Collections are local to this device and shared across demo sessions. The app can read existing bookmark lists. It stores collection names and memberships alongside bookmark IDs in one AsyncStorage record.
+
+### Practice across materials
+
+| Session setup | Saved result |
+| --- | --- |
+| ![Select questions and set a count](docs/saved-practice.png) | ![Review a mixed session](docs/saved-results.png) |
+
+1. Choose **Practice saved questions** or narrow the list and choose **Practice matching questions**.
+2. All displayed questions start selected. Toggle individual questions or use **Clear all** and pick a subset. Each saved format is a separate choice.
+3. Set the question count after selecting questions. Changing the selection resets the count to the full selection. With **Shuffle** off, practice takes the first questions in the displayed order. With **Shuffle** on, it samples without replacement.
+4. Choose **Start practice**. Instant feedback, skipped questions, bookmarks and retries work as in regular Practice. **Try Again** repeats the session in its original order.
+
+A completed set appears as one **Saved Questions** attempt in Progress. Each answer contributes to its original material and topic. Removing a bookmark does not change a session already in progress or a previous result.
+
 ## Interactive practice
 
 | Question | Correct | Explanation | Skipped questions |
@@ -127,7 +166,7 @@ Progress uses the selected date range to suggest one topic. Suggestions are calc
 
 - Choose an option or use **Check answer** to submit a typed response. Submitted practice answers lock. Incorrect responses open the explanation automatically.
 - **Skip for now** keeps a typed draft without grading it. After the last question, select any skipped row or **Review skipped questions** to return to the first one. Original question numbers stay the same. The session timer continues during review. Finishing early or running out of time gives no credit for unanswered questions.
-- Tap the ribbon to save or remove a question. In **Library → Bookmarked questions**, search by material, topic or prompt and open a single question in its saved format. Bookmarks are shared on this device and persist across demo sessions. They contain only sample material, question and format identifiers.
+- Tap the ribbon to save or remove a question. In **Library → Saved Questions**, search by material, topic or prompt and open a single question in its saved format. Bookmarks are shared on this device and persist across demo sessions. They contain only sample material, question and format identifiers.
 - Closing unfinished practice asks for confirmation. Leaving discards answers and drafts. Bookmarks remain until removed or local app data is cleared.
 
 ## Exam mode

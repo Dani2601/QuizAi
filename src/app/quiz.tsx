@@ -12,23 +12,28 @@ import {
 import { Page, Bar, Label, c, Tap, Button } from "../components/ui";
 import { useMaterial } from "../data/useMaterial";
 import { CompletedResults } from "../components/Results";
-import { Answer, correct as isCorrect, readPlan, Item } from "../data/quizPlan";
+import { readSession, sessionTitle } from "../data/sessionPlan";
+import { Answer, correct as isCorrect } from "../data/quizPlan";
 import { PracticeHeader, SkippedQuestions } from "../components/quiz/Practice";
 import { Exam } from "../components/quiz/Exam";
 import { useBookmarks } from "../components/quiz/Bookmarks";
 
 export default function Quiz() {
-  const { id, material, selected, exam, plan, minutes } = useMaterial();
+  const { id, material, selected, exam, plan, minutes, fromSaved } =
+    useMaterial();
+  const source = fromSaved ? "saved" : id;
   const [retryPlan, setRetryPlan] = useState<string>();
   const activePlan =
     retryPlan ??
     plan ??
-    material.questions
-      .flatMap((q, i) => (selected.includes(q.topic) ? [i + "-0"] : []))
-      .join(",");
-  const questions = useMemo<Item[]>(
-    () => readPlan(material.questions, activePlan),
-    [material, activePlan],
+    (fromSaved
+      ? ""
+      : material.questions
+          .flatMap((q, i) => (selected.includes(q.topic) ? [i + "-0"] : []))
+          .join(","));
+  const questions = useMemo(
+    () => readSession(source, activePlan),
+    [source, activePlan],
   );
   const entries = activePlan.split(",");
   const [answers, setAnswers] = useState<(Answer | undefined)[]>([]);
@@ -91,7 +96,7 @@ export default function Quiz() {
   if (!question)
     return (
       <CompletedResults
-        material={id}
+        material={source}
         plan={activePlan}
         minutes={duration / 60}
         questions={questions}
@@ -166,7 +171,7 @@ export default function Quiz() {
         finish={() => open(questions.length)}
       />
     );
-  const bookmark = id + ":" + entries[index];
+  const bookmark = question.bookmarkId;
 
   const right = isCorrect(question, answer);
   const typed =
@@ -240,6 +245,11 @@ export default function Quiz() {
           </Label>
         </View>
       </View>
+      {fromSaved && (
+        <Label tone="muted" size={14}>
+          {sessionTitle(question.materialId)} · {question.topic}
+        </Label>
+      )}
       {typed && (
         <Label tone="forest" size={14}>
           {question.format}

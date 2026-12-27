@@ -1,109 +1,106 @@
-import { useCallback, useState } from "react";
-import { View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Bookmark, ChevronRight } from "lucide-react-native";
-import { materials } from "../../data/materials";
-import { readPlan } from "../../data/quizPlan";
-import { Label, Tap, c } from "../ui";
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import {
+  type BookmarkLibrary,
+  type Collection,
+  loadBookmarks,
+  toggleBookmark,
+  updateBookmarks,
+} from "../../data/bookmarkStore";
 
-const key = "quizme.practice.bookmarks.v1";
-
-// Store only material and question/format identifiers, never submitted answers.
 export function useBookmarks(enabled = true) {
-  const [saved, setSaved] = useState<string[] | null>(null);
+  const [library, setLibrary] = useState<BookmarkLibrary | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failedId, setFailedId] = useState<string>();
   const [error, setError] = useState("");
+  const request = useRef(0);
+  const reload = useCallback(async () => {
+    const current = ++request.current;
+    setFailedId(undefined);
+    setError("");
+    try {
+      const next = await loadBookmarks();
+      if (current === request.current) setLibrary(next);
+    } catch {
+      if (current === request.current) {
+        setLibrary(null);
+        setError("Bookmarks are unavailable on this device.");
+      }
+    }
+  }, []);
   useFocusEffect(
     useCallback(() => {
       if (!enabled) return;
-      let current = true;
-      AsyncStorage.getItem(key)
-        .then((raw) => {
-          const list: unknown = JSON.parse(raw ?? "[]");
-          if (!Array.isArray(list)) throw new Error();
-          if (current) {
-            setSaved(list.filter((item) => typeof item === "string"));
-            setError("");
-          }
-        })
-        .catch(() => {
-          if (current) setError("Bookmarks are unavailable on this device.");
-        });
+      void reload();
       return () => {
-        current = false;
+        request.current++;
       };
-    }, [enabled]),
+    }, [enabled, reload]),
   );
-  async function toggle(id: string) {
-    if (!saved || busy) return;
-    const next = saved.includes(id)
-      ? saved.filter((entry) => entry !== id)
-      : [id, ...saved];
+
+  async function write(
+    change: (state: BookmarkLibrary) => BookmarkLibrary,
+    id?: string,
+  ) {
+    if (!library || busy) return false;
+    const current = ++request.current;
     setBusy(true);
+    setFailedId(undefined);
+    setError("");
     try {
-      await AsyncStorage.setItem(key, JSON.stringify(next));
-      setSaved(next);
-      setError("");
+      const next = await updateBookmarks(change);
+      if (current === request.current) setLibrary(next);
+      return true;
     } catch {
-      setError("Couldn’t update bookmarks. Try again.");
+      if (current === request.current) {
+        setFailedId(id);
+        setError(
+          id
+            ? "Couldn’t update bookmarks. Try again."
+            : "Couldn’t update collections. Try again.",
+        );
+      }
+      return false;
     } finally {
       setBusy(false);
     }
   }
-  return { saved, toggle, error };
-}
-
-export function BookmarkedQuestions({ search }: { search: string }) {
-  const { saved, error } = useBookmarks();
-  if (error) return <Label tone="error">{error}</Label>;
-  if (!saved?.length) return null;
-  const rows = saved
-    .map((entry) => {
-      const [id, plan] = entry.split(":");
-      const material = materials[Number(id)];
-      if (!material || !plan || !/^\d+-[0-3]$/.test(plan)) return null;
-      const [question] = readPlan(material.questions, plan);
-      if (
-        !question ||
-        ![question.topic, question.prompt, material.title]
-          .join(" ")
-          .toLowerCase()
-          .includes(search.trim().toLowerCase())
-      )
-        return null;
-      return (
-        <Tap
-          key={entry}
-          className="flex-row items-center gap-3 p-3 rounded-2xl border border-border"
-          onPress={() =>
-            router.push({
-              pathname: "/quiz",
-              params: { id, plan, mode: "practice" },
-            })
-          }
-        >
-          <Bookmark color={c.forest} fill={c.forest} size={21} />
-          <View className="flex-1 gap-1">
-            <Label bold size={14}>
-              {question.prompt}
-            </Label>
-            <Label size={13} tone="muted">
-              {question.topic} · {question.format}
-            </Label>
-          </View>
-          <ChevronRight size={18} color={c.muted} />
-        </Tap>
-      );
-    })
-    .filter(Boolean);
-  if (!rows.length) return null;
-  return (
-    <View className="gap-2">
-      <Label bold size={19}>
-        Bookmarked questions
-      </Label>
-      {rows}
-    </View>
-  );
+  function toggle(id: string) {
+    return write((state) => toggleBookmark(state, id), id);
+  }
+  function saveCollection(group: Collection) {
+    return write(({ saved, collections }) => {
+      const next = {
+        ...group,
+        id:
+          group.id ||
+          Date.now().toString(36) + "-" + Math.random().toString(36).slice(2),
+        entries: group.entries.filter((entry) => saved.includes(entry)),
+      };
+      return {
+        saved,
+        collections: collections.some((item) => item.id === group.id)
+          ? collections.map((item) => (item.id === group.id ? next : item))
+          : [next, ...collections],
+      };
+    });
+  }
+  function deleteCollection(id: string) {
+    return write(({ saved, collections }) => ({
+      saved,
+      collections: collections.filter((group) => group.id !== id),
+    }));
+  }
+  return {
+    saved: library?.saved ?? null,
+    collections: library?.collections ?? [],
+    toggle,
+    error,
+    reload,
+    busy,
+    failedId,
+    clearError: () => setError(""),
+    saveCollection,
+    deleteCollection,
+  };
 }

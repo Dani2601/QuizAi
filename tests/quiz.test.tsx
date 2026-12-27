@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import Configure from "../src/app/configure";
 import AttemptReview from "../src/app/attempt";
 import Progress from "../src/app/(tabs)/progress";
+import { progressStats } from "../src/data/progress";
 import { loadHistory, saveAttempt } from "../src/data/history";
 import Quiz from "../src/app/quiz";
 import Details from "../src/app/material";
@@ -305,8 +306,11 @@ test("library reopens the bookmarked format as a single practice question", asyn
   await screen.findByLabelText("Remove bookmark");
   await quiz.unmount();
   await render(<Library />);
-  await screen.findByText("Bookmarked questions");
-  await fireEvent.changeText(screen.getByLabelText("Search materials"), "ATP");
+  await press("Saved Questions");
+  await fireEvent.changeText(
+    await screen.findByLabelText("Search saved questions"),
+    "ATP",
+  );
   await fireEvent.press(screen.getByText(/The organelle responsible/));
   expect(router.push).toHaveBeenCalledWith({
     pathname: "/quiz",
@@ -617,4 +621,53 @@ test("malformed history can be cleared and missing attempts have a return action
   await render(<AttemptReview />);
   await screen.findByText("This attempt is unavailable.");
   expect(screen.getByText("Back to Progress")).toBeTruthy();
+});
+
+test("mixed saved practice keeps material IDs across unbookmarking, scoring, retry and history", async () => {
+  const key = "quizme.practice.bookmarks.v1";
+  const plan = "0:2-3,1:1-0";
+  await AsyncStorage.setItem(key, JSON.stringify(plan.split(",")));
+  params.mockReturnValue({ id: "saved", mode: "practice", plan });
+  const quiz = await render(<Quiz />);
+  await fireEvent.changeText(
+    screen.getByLabelText("Your answer"),
+    "mitochondria",
+  );
+  await press("Check answer");
+  await press("Next Question");
+  await tapLabel("Remove bookmark");
+  expect(await AsyncStorage.getItem(key)).toBe('["0:2-3"]');
+  await press("Andrés Bonifacio");
+  await press("View Results");
+  expect(screen.getByText("1 of 2 correct")).toBeTruthy();
+  const history = await loadHistory();
+  expect(history).toHaveLength(1);
+  expect(history[0]).toMatchObject({
+    material: "saved",
+    plan,
+    outcomes: ["Correct", "Incorrect"],
+  });
+  expect(progressStats(history, "All time", new Date()).topics).toMatchObject([
+    { name: "Cell Functions", material: 0, correct: 1 },
+    { name: "Literature", material: 1, correct: 0 },
+  ]);
+  await press("Retry incorrect (1)");
+  expect(screen.getByText("Who wrote Noli Me Tangere?")).toBeTruthy();
+  await press("José Rizal");
+  await press("View Results");
+  await press("Try Again");
+  expect(screen.getByText("Question 1 of 2")).toBeTruthy();
+  await quiz.unmount();
+  const retries = await loadHistory();
+  expect(retries[0].plan).toBe("1:1-0");
+  params.mockReturnValue({ attemptId: history[0].id });
+  await render(<AttemptReview />);
+  await screen.findByText("1 of 2 correct");
+  await tapLabel("Bookmark question 2");
+  expect(await AsyncStorage.getItem(key)).toBe('["1:1-0","0:2-3"]');
+  await press("Retry incorrect (1)");
+  expect(router.replace).toHaveBeenCalledWith({
+    pathname: "/quiz",
+    params: { id: "saved", mode: "practice", minutes: 0, plan: "1:1-0" },
+  });
 });

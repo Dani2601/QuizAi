@@ -1,6 +1,5 @@
 import type { Attempt } from "./history";
-import { materials } from "./materials";
-import { readPlan } from "./quizPlan";
+import { readSession } from "./sessionPlan";
 import type { Outcome } from "./results";
 
 export const ranges = ["7 days", "30 days", "All time"] as const;
@@ -78,17 +77,17 @@ export function progressStats(items: Attempt[], range: Range, now: Date) {
     bucket.attempts++;
     total.attempts++;
     total.elapsed += item.elapsed;
-    const questions = readPlan(materials[item.material].questions, item.plan);
+    const questions = readSession(item.material, item.plan);
     item.outcomes.forEach((outcome, index) => {
       if (outcome !== "Unanswered") active.add(day);
       count(total, outcome);
       count(bucket, outcome);
-      const name = questions[index].topic;
-      const key = item.material + ":" + name;
+      const { topic: name, materialId } = questions[index];
+      const key = materialId + ":" + name;
       const topic = topics.get(key) ?? {
         ...tally(),
         name,
-        material: item.material,
+        material: materialId,
       };
       count(topic, outcome);
       topics.set(key, topic);

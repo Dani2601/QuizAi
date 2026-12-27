@@ -1,6 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { materials } from "./materials";
-import { readPlan } from "./quizPlan";
+import { readSession, type Source } from "./sessionPlan";
 import { filters, type Outcome } from "./results";
 
 // Bump the version if sample question indices or grading keys change.
@@ -9,7 +8,7 @@ const key = "quizme.history.v1";
 export type Attempt = {
   id: string;
   completed: number;
-  material: number;
+  material: Source;
   plan: string;
   exam: boolean;
   minutes: number;
@@ -26,8 +25,7 @@ function valid(value: unknown): value is Attempt {
     !a.id ||
     !Number.isSafeInteger(a.completed) ||
     !Number.isFinite(new Date(a.completed).getTime()) ||
-    !Number.isInteger(a.material) ||
-    !materials[a.material] ||
+    (a.material === "saved" && a.exam) ||
     typeof a.plan !== "string" ||
     typeof a.exam !== "boolean" ||
     typeof a.expired !== "boolean" ||
@@ -42,8 +40,7 @@ function valid(value: unknown): value is Attempt {
     return false;
   return (
     a.outcomes.every((status) => filters.indexOf(status) > 0) &&
-    readPlan(materials[a.material].questions, a.plan).length ===
-      a.outcomes.length
+    readSession(a.material, a.plan).length === a.outcomes.length
   );
 }
 
