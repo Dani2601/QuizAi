@@ -59,7 +59,7 @@ The progress animation is a demo. QuizMe AI does not upload files, perform OCR, 
 5. Shuffle defaults to on. The optional timer accepts 1–180 minutes for the entire session and starts when you begin answering the quiz. Expiry submits recorded answers and gives no credit for unanswered questions.
 6. Tap **Generate quiz** or **Generate exam** to preview selection from the local bank. Cancel to keep editing, or review the summary and start. The animation is simulated.
 
-Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. Completed attempts appear in **Progress → Quiz history**. Home uses these saved attempts. The example statistics in Progress remain separate.
+Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. Completed attempts appear in **Progress → Quiz history**. Home and Progress both use saved attempts on this device.
 
 ## Results and answer review
 
@@ -80,6 +80,19 @@ Home refreshes from local history when you return to the tab. Clearing history r
 - **Day streak** counts consecutive local dates with at least one submitted answer. Multiple attempts on the same day count once. Yesterday’s streak remains active through today. Missing a full day resets it.
 
 [Preview Home before your first attempt](docs/home-empty.png)
+
+## Progress dashboard
+
+| Attempts | Accuracy |
+| --- | --- |
+| ![Attempts by day](docs/progress-attempts.png) | ![Accuracy by day](docs/progress-accuracy.png) |
+
+Open **Progress** to explore saved results. The screenshots use test attempts. Choose **7 days**, **30 days** or **All time**. The first two ranges include today and compare accuracy with the preceding range of the same length when both periods have answers.
+
+- Overall and topic accuracy count only answered questions. A dash means there were no answers. A 0% means all submitted answers were incorrect.
+- Study time adds elapsed time from completed attempts, including retries and timeouts. Active days require at least one submitted answer.
+- Switch the chart between attempts and accuracy. The weekly view shows local calendar days. The 30-day view groups five days per bar. All time groups longer histories into up to seven bars. Dates under grouped bars mark the first day of each interval.
+- Tap **History ↓** to jump to the full list. The dashboard filters do not hide older attempts. Clearing history also resets the charts and Home statistics.
 
 ## Quiz history
 
