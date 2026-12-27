@@ -8,13 +8,13 @@ import {
   ChevronUp,
   CircleCheck,
   CircleX,
-  X,
 } from "lucide-react-native";
-import { Page, Bar, Label, c, IconButton, Tap, Button } from "../components/ui";
+import { Page, Bar, Label, c, Tap, Button } from "../components/ui";
 import { useMaterial } from "../data/useMaterial";
 import { Results } from "../components/Results";
 import { Answer, correct as isCorrect, readPlan, Item } from "../data/quizPlan";
 import { PracticeHeader, SkippedQuestions } from "../components/quiz/Practice";
+import { Exam } from "../components/quiz/Exam";
 import { useBookmarks } from "../components/quiz/Bookmarks";
 
 export default function Quiz() {
@@ -25,7 +25,7 @@ export default function Quiz() {
       .filter((q) => selected.includes(q.topic))
       .map((q) => ({ ...q, format: "Multiple choice" }));
   }, [material, plan, selected]);
-  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [answers, setAnswers] = useState<(Answer | undefined)[]>([]);
   const [drafts, setDrafts] = useState<string[]>([]);
   const [stage, setStage] = useState<"first" | "skipped" | "review">("first");
   const { saved, error, toggle } = useBookmarks(!exam);
@@ -83,6 +83,8 @@ export default function Quiz() {
       <Results
         questions={questions}
         answers={answers}
+        exam={exam}
+        expired={!!duration && seconds === 0}
         retry={() => {
           setAnswers([]);
           setSeconds(duration);
@@ -106,6 +108,27 @@ export default function Quiz() {
     expand(false);
     setIndex(i);
   }
+  function record(value: Answer | undefined, now: number) {
+    if (reveal || (duration && now >= deadline)) return;
+    setAnswers((previous) => {
+      const next = previous.slice();
+      next[index] =
+        typeof value === "string" && !value.trim() ? undefined : value;
+      return next;
+    });
+    if (!exam) expand(!isCorrect(question, value));
+  }
+  if (exam)
+    return (
+      <Exam
+        questions={questions}
+        index={index}
+        answers={answers}
+        seconds={duration ? seconds : undefined}
+        open={open}
+        record={record}
+      />
+    );
   if (stage === "skipped")
     return (
       <SkippedQuestions
@@ -128,28 +151,15 @@ export default function Quiz() {
   const typed =
     question.format === "Identification" ||
     question.format === "Fill in the blanks";
-  function record(value: Answer, now: number) {
-    if (reveal || (duration && now >= deadline)) return;
-    setAnswers((previous) => {
-      const next = previous.slice();
-      next[index] = value;
-      return next;
-    });
-    if (!exam) expand(!isCorrect(question, value));
-  }
   const last = index === questions.length - 1;
   const showList = stage === "review" || last;
-  const nextTitle = exam
-    ? last
-      ? "Submit Exam"
-      : "Next Question"
-    : !remaining.length
-      ? "View Results"
-      : showList
-        ? "Review skipped questions"
-        : "Next Question";
+  const nextTitle = !remaining.length
+    ? "View Results"
+    : showList
+      ? "Review skipped questions"
+      : "Next Question";
   function advance() {
-    if (!exam && showList && remaining.length) {
+    if (showList && remaining.length) {
       Keyboard.dismiss();
       setStage("skipped");
     } else open(stage === "review" ? questions.length : index + 1);
@@ -166,7 +176,7 @@ export default function Quiz() {
             title={nextTitle}
             onPress={advance}
           />
-        ) : !exam ? (
+        ) : (
           <Tap
             className="rounded-button flex-row items-center gap-2 justify-center border border-forest py-3"
             onPress={advance}
@@ -176,29 +186,14 @@ export default function Quiz() {
             </Label>
             <SkipForward size={20} color={c.forest} />
           </Tap>
-        ) : null
+        )
       }
     >
-      {exam ? (
-        <View className="-ml-2.5 flex-row justify-between items-center">
-          {time && (
-            <Label bold tone="forest">
-              {time}
-            </Label>
-          )}
-          <IconButton
-            label="Close quiz"
-            icon={X}
-            onPress={() => router.back()}
-          />
-        </View>
-      ) : (
-        <PracticeHeader
-          time={time}
-          saved={saved?.includes(bookmark)}
-          toggle={saved ? () => toggle(bookmark) : undefined}
-        />
-      )}
+      <PracticeHeader
+        time={time}
+        saved={saved?.includes(bookmark)}
+        toggle={saved ? () => toggle(bookmark) : undefined}
+      />
       {!!error && (
         <Label tone="error" size={14}>
           {error}
@@ -212,30 +207,19 @@ export default function Quiz() {
           {Math.round((100 * (index + 1)) / questions.length)}%
         </Label>
       </View>
-      {exam ? (
-        <>
-          <Label tone="muted" size={17}>
-            Question {index + 1} of {questions.length}
+      <View className="flex-row items-center justify-between flex-wrap gap-2">
+        <Label tone="muted" size={17}>
+          Question {index + 1} of {questions.length}
+        </Label>
+        <View
+          className={`rounded-full px-3 py-1 ${question.level === "Easy" ? "bg-green" : question.level === "Medium" ? "bg-yellow" : "bg-coral"}`}
+        >
+          <Label tone="ink" size={14} bold>
+            {question.level}
           </Label>
-          <Label tone="forest" size={14}>
-            {question.level} · {question.format}
-          </Label>
-        </>
-      ) : (
-        <View className="flex-row items-center justify-between flex-wrap gap-2">
-          <Label tone="muted" size={17}>
-            Question {index + 1} of {questions.length}
-          </Label>
-          <View
-            className={`rounded-full px-3 py-1 ${question.level === "Easy" ? "bg-green" : question.level === "Medium" ? "bg-yellow" : "bg-coral"}`}
-          >
-            <Label tone="ink" size={14} bold>
-              {question.level}
-            </Label>
-          </View>
         </View>
-      )}
-      {!exam && typed && (
+      </View>
+      {typed && (
         <Label tone="forest" size={14}>
           {question.format}
         </Label>
@@ -260,13 +244,9 @@ export default function Quiz() {
                   next[index] = value;
                   return next;
                 });
-                if (exam) {
-                  if (value.trim()) record(value.trim(), Date.now());
-                  else setAnswers(answers.slice(0, index));
-                }
               }}
             />
-            {!exam && !reveal && draft.trim().length > 0 && (
+            {!reveal && draft.trim().length > 0 && (
               <Button
                 title="Check answer"
                 onPress={() => {
@@ -316,7 +296,7 @@ export default function Quiz() {
           })
         )}
       </View>
-      {!exam && !reveal && !typed && (
+      {!reveal && !typed && (
         <Label center tone="muted" size={14}>
           Tap an answer for instant feedback.
         </Label>

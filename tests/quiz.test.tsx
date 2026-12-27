@@ -91,10 +91,12 @@ test("exam hides feedback, accepts a revised answer and scores on submission", a
   await press("Nucleus");
   expect(screen.queryByText("Correct!")).toBeNull();
   expect(screen.queryByText("View explanation")).toBeNull();
-  await press("Next Question");
+  await press("Next");
   await press("Cytoplasm");
   expect(screen.queryByText("50%")).toBeNull();
-  await press("Submit Exam");
+  await press("Review exam");
+  await press("Submit exam");
+  await press("Confirm submission");
   expect(screen.getByText("50%")).toBeTruthy();
   expect(screen.getByText("1 of 2 correct")).toBeTruthy();
   expect(screen.getByText("Your answer · Cytoplasm")).toBeTruthy();
@@ -303,3 +305,112 @@ test("library reopens the bookmarked format as a single practice question", asyn
     params: { id: "0", plan: "2-3", mode: "practice" },
   });
 });
+
+const tapLabel = (label: string) =>
+  fireEvent.press(screen.getByLabelText(label));
+const typeAnswer = (value: string) =>
+  fireEvent.changeText(screen.getByLabelText("Your answer"), value);
+
+test("exam keeps later answers when revising an earlier response in all four formats", async () => {
+  params.mockReturnValue({ plan: "0-0,1-1,2-2,3-3", mode: "exam" });
+  await render(<Quiz />);
+  await press("Ribosome");
+  await press("Next");
+  await press("False");
+  await press("Next");
+  await typeAnswer("Mitochondrion");
+  await press("Next");
+  await typeAnswer("Ribosomes");
+  await press("Previous");
+  expect(screen.getByDisplayValue("Mitochondrion")).toBeTruthy();
+  await typeAnswer("   ");
+  await press("All questions");
+  await tapLabel("Question 1, answered");
+  await press("Nucleus");
+  await press("All questions");
+  expect(screen.getByLabelText("Question 3, unanswered")).toBeTruthy();
+  await press("Review exam");
+  expect(screen.getByText("3 of 4")).toBeTruthy();
+  await press("Review unanswered");
+  expect(screen.getByText("Question 3 of 4")).toBeTruthy();
+  await typeAnswer("mitochondria");
+  await press("Next");
+  expect(screen.getByDisplayValue("Ribosomes")).toBeTruthy();
+  await press("Review exam");
+  await press("Submit exam");
+  expect(screen.queryByText("Answer review")).toBeNull();
+  await press("Keep reviewing");
+  expect(screen.queryByText("Confirm submission")).toBeNull();
+  await press("Submit exam");
+  await press("Confirm submission");
+  expect(screen.getByText("4 of 4 correct")).toBeTruthy();
+});
+
+test("flags are independent of answers and are reset on retry", async () => {
+  params.mockReturnValue({ mode: "exam", plan: "0-0,1-0,2-0" });
+  await render(<Quiz />);
+  await tapLabel("Flag for review");
+  await press("Next");
+  await press("Mitosis");
+  await tapLabel("Flag for review");
+  await press("All questions");
+  expect(screen.getByLabelText("Question 1, unanswered, flagged")).toBeTruthy();
+  expect(screen.getByLabelText("Question 2, answered, flagged")).toBeTruthy();
+  await tapLabel("Review flagged question 1");
+  await tapLabel("Remove flag");
+  await press("All questions");
+  expect(screen.queryByLabelText("Review flagged question 1")).toBeNull();
+  await tapLabel("Question 3, unanswered");
+  await press("Review exam");
+  await press("Submit exam");
+  expect(screen.getByText(/You have 2 unanswered/)).toBeTruthy();
+  await press("Confirm submission");
+  expect(screen.getByText("1 of 3 correct")).toBeTruthy();
+  expect(screen.getAllByText("Your answer · Unanswered")).toHaveLength(2);
+  await press("Try Again");
+  await press("All questions");
+  expect(screen.queryByText("Flagged for review")).toBeNull();
+  expect(screen.getByText("0 of 3")).toBeTruthy();
+});
+
+test("leaving an exam requires confirmation and cancel preserves the draft", async () => {
+  params.mockReturnValue({ mode: "exam", plan: "0-2" });
+  await render(<Quiz />);
+  await typeAnswer("nucleus");
+  await tapLabel("Close exam");
+  await press("Keep taking exam");
+  expect(screen.getByDisplayValue("nucleus")).toBeTruthy();
+  expect(router.back).not.toHaveBeenCalled();
+  await tapLabel("Close exam");
+  await press("Leave exam");
+  expect(router.back).toHaveBeenCalledTimes(1);
+});
+
+test.each(["navigator", "review", "submission", "exit"])(
+  "exam times out on %s and shows feedback only after expiry",
+  async (stage) => {
+    jest.useFakeTimers();
+    params.mockReturnValue({ mode: "exam", minutes: "2", plan: "0-0,1-0" });
+    await render(<Quiz />);
+    await press("Nucleus");
+    expect(screen.queryByLabelText(/Final minute/)).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(61000);
+    });
+    expect(screen.getByLabelText(/Final minute/)).toBeTruthy();
+    if (stage === "exit") await tapLabel("Close exam");
+    else {
+      await press("All questions");
+      if (stage !== "navigator") await press("Review exam");
+      if (stage === "submission") await press("Submit exam");
+    }
+    expect(screen.queryByText("Answer review")).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(59000);
+    });
+    expect(screen.getByText(/submitted automatically/)).toBeTruthy();
+    expect(screen.getByText("1 of 2 correct")).toBeTruthy();
+    expect(screen.queryByText("Confirm submission")).toBeNull();
+    expect(screen.queryByText("Leave exam")).toBeNull();
+  },
+);

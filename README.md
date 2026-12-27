@@ -59,7 +59,7 @@ The progress animation is a demo. QuizMe AI does not upload files, perform OCR, 
 5. Shuffle defaults to on. The optional timer accepts 1–180 minutes for the entire session and starts when you begin answering the quiz. Expiry submits recorded answers and counts unanswered questions as incorrect.
 6. Tap **Generate quiz** or **Generate exam** to preview selection from the local bank. Cancel to keep editing, or review the summary and start. The animation is simulated.
 
-Practice gives feedback after each choice or **Check answer**. Exam allows changes to the current answer before advancing and withholds feedback until submission. **Try Again** resets the timer and keeps the same questions in the same order. Results are temporary. Home and Progress show fixed example statistics.
+Practice gives feedback after each choice or **Check answer**. Exam lets you revise any answer and withholds feedback until submission. **Try Again** resets the timer and keeps the same questions in the same order. Results are temporary. Home and Progress show fixed example statistics.
 
 ## Interactive practice
 
@@ -71,6 +71,18 @@ Practice gives feedback after each choice or **Check answer**. Exam allows chang
 - **Skip for now** keeps a typed draft without grading it. After the last question, select any skipped row or **Review skipped questions** to return to the first one. Original question numbers stay the same. The session timer continues during review. Finishing early or running out of time counts unanswered questions as incorrect.
 - Tap the ribbon to save or remove a question. In **Library → Bookmarked questions**, search by material, topic or prompt and open a single question in its saved format. Bookmarks are shared on this device and persist across demo sessions. They contain only sample material, question and format identifiers.
 - Closing unfinished practice asks for confirmation. Leaving discards answers and drafts. Bookmarks remain until removed or local app data is cleared.
+
+## Exam mode
+
+| Active exam | Question navigator | Review | Confirmation |
+| --- | --- | --- | --- |
+| ![Exam](docs/exam-active.png) | ![Navigator](docs/exam-navigator.png) | ![Review](docs/exam-review.png) | ![Submit](docs/exam-confirm.png) |
+
+- Use **Next** to advance even if you have no answer yet. **Previous** and **All questions** let you revisit and change any choice or typed answer. Blue indicates your selection. Correct answers and explanations appear only in results.
+- **Flag** marks a question for this attempt. Flags are independent of answers and do not create Library bookmarks. Tap a flagged row or any number in the navigator to return to that question.
+- **Review exam** shows how many questions you answered, left unanswered or flagged. **Review unanswered** takes you to the first blank. Choose **Submit exam → Confirm submission** to finish, or **Keep reviewing** to return. Unanswered questions count as incorrect.
+- If you enabled a timer, the countdown turns amber in the final minute. It runs during navigation, review and confirmation. At zero, the app submits the latest answers automatically.
+- Leaving an unfinished exam requires confirmation and discards the attempt. **Try Again** keeps the question order and resets answers, flags and the timer.
 
 ## Structure
 
