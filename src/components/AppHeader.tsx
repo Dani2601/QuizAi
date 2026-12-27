@@ -1,9 +1,12 @@
+import { useProfile } from "../data/profile";
 import { View } from "react-native";
 import { router } from "expo-router";
-import { BookOpen, CircleUserRound } from "lucide-react-native";
-import { Label, IconButton, c } from "./ui";
+import { BookOpen } from "lucide-react-native";
+import { Avatar } from "./Avatar";
+import { Label, Tap, c } from "./ui";
 
 export function AppHeader() {
+  const { profile } = useProfile();
   return (
     <View className="flex-row items-center gap-2">
       <View className="rounded-xl bg-forest p-2">
@@ -14,11 +17,9 @@ export function AppHeader() {
           QuizMe AI
         </Label>
       </View>
-      <IconButton
-        icon={CircleUserRound}
-        label="Open profile"
-        onPress={() => router.navigate("/profile")}
-      />
+      <Tap label="Open profile" onPress={() => router.navigate("/profile")}>
+        <Avatar small name={profile.avatar} />
+      </Tap>
     </View>
   );
 }

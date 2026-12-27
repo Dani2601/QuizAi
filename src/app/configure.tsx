@@ -1,3 +1,4 @@
+import { useProfile } from "../data/profile";
 import { useState } from "react";
 import {
   Image,
@@ -46,7 +47,14 @@ export default function Configure() {
   const [step, setStep] = useState<
     "topics" | "settings" | "generating" | "ready"
   >("topics");
-  const [settings, setSettings] = useState(defaults);
+  const { profile } = useProfile();
+  const [settings, setSettings] = useState<Settings>(() => ({
+    ...defaults,
+    count: profile.count,
+    difficulty: profile.difficulty,
+    shuffle: profile.shuffle,
+    timed: profile.timed,
+  }));
   const [plan, setPlan] = useState("");
   const { width, height } = useWindowDimensions();
   const size = Math.min(130, width * 0.3);

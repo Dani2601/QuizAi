@@ -1,3 +1,4 @@
+import { useProfile } from "../../data/profile";
 import { AppHeader } from "../../components/AppHeader";
 import { useToday } from "../../data/useToday";
 import { View } from "react-native";
@@ -74,12 +75,13 @@ function DashboardStats() {
 }
 
 export default function Home() {
+  const { profile } = useProfile();
   return (
     <Page tab>
       <AppHeader />
       <View className="gap-1">
         <Label size={30} bold>
-          Hi, Daniel!
+          Hi, {profile.name.split(/\s+/)[0]}!
         </Label>
         <Label tone="muted" size={17}>
           Turn your notes into knowledge.

@@ -1,3 +1,4 @@
+import { useProfile } from "../data/profile";
 import { useEffect, useState } from "react";
 import { Switch, View } from "react-native";
 import { Circle, CircleCheck, Layers, Shuffle } from "lucide-react-native";
@@ -18,7 +19,8 @@ export default function Flashcards() {
   const { id, material, topics, selected } = useMaterial();
   const [selection, setSelection] = useState(selected);
   const [filter, setFilter] = useState<DeckFilter>("All cards");
-  const [random, setRandom] = useState(false);
+  const { profile } = useProfile();
+  const [random, setRandom] = useState(profile.shuffleCards);
   const [confidence, setConfidence] = useState<Confidence>();
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
