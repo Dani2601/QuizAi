@@ -32,6 +32,7 @@ Use strict TypeScript, React Native, Expo Router, Inter and Lucide icons. Check 
 | Active quiz and answer review | `src/app/quiz.tsx`, `src/components/Results.tsx` |
 | Home statistics | `src/app/(tabs)/home.tsx`, `src/data/analytics.ts` and `src/data/useHistory.ts` |
 | Progress dashboard | `src/components/ProgressOverview.tsx`, `src/data/progress.ts` and `src/data/useToday.ts` |
+| Study recommendations | `src/components/StudySuggestion.tsx` and `src/data/recommendations.ts` |
 | Local attempt history | `src/data/history.ts`, `src/components/quiz/History.tsx`, `src/app/(tabs)/progress.tsx` and `src/app/attempt.tsx` |
 | Exam navigation, flagging and submission | `src/components/quiz/Exam.tsx` and `src/app/quiz.tsx` |
 | Practice, skipped review and local bookmarks | `src/components/quiz/Practice.tsx`, `src/components/quiz/Bookmarks.tsx` and `src/app/(tabs)/library.tsx` |
@@ -67,6 +68,7 @@ Inspect the closest preview before changing a layout. See [Home](docs/home390.pn
 - Exam allows unanswered navigation and revisions across all questions. Preserve later answers when clearing earlier text. Keep the session timer running through navigation and confirmation. Reveal feedback only after confirmed submission or timeout. Reset flags on retry.
 - Keep score (all questions) separate from accuracy (answered only) in `src/data/results.ts`. Retry incorrect excludes blanks. Try Again restores the original plan. Preserve bookmark identifiers across filtering and retries. Retry clears previous answers. Save each finished attempt once, including timeouts and retries. Store sample plan IDs, timing, mode and outcomes only. Never save raw answers or drafts. Reopening history must not create a new attempt. Clear only the history key after confirmation. Local answer keys are for sample questions only.
 - Count all saved attempts on Home. Accuracy pools correct answers over all submitted answers, excluding blanks. Count each local date with at least one answer once for the streak. Keep yesterday’s streak active until today ends.
+- Use the selected Progress range for recommendations. Keep each topic tied to its material. Flag topics below 70% with at least three submitted answers. Exclude blanks from accuracy. Open the existing setup flow with the suggested topic and mode selected.
 - Keep actions functional. Label unavailable tools clearly. Never simulate successful uploads, AI processing, payments or authentication. Show relevant empty, loading and failure states when implementing those flows.
 
 ## Authentication UI scope

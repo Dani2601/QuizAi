@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router } from "expo-router";
+import { needsReview, recommend } from "../src/data/recommendations";
 import Progress from "../src/app/(tabs)/progress";
 import { Attempt, saveAttempt } from "../src/data/history";
 import { accuracy, progressStats } from "../src/data/progress";
@@ -9,6 +11,7 @@ jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 jest.mock("expo-router", () => ({
+  router: { push: jest.fn() },
   useFocusEffect: (effect: () => void) =>
     require("react").useEffect(effect, [effect]),
 }));
@@ -34,6 +37,7 @@ function attempt(
 }
 
 beforeEach(async () => {
+  jest.clearAllMocks();
   await AsyncStorage.clear();
   jest.useFakeTimers();
   jest.setSystemTime(now);
@@ -65,9 +69,7 @@ test("weekly stats pool answered questions and compare the previous seven local 
   expect(stats.activeDays).toBe(2);
   expect(stats.change).toBe(25);
   expect(stats.buckets.map((b) => b.attempts)).toEqual([2, 0, 0, 0, 0, 0, 1]);
-  expect(
-    stats.topics.map(([name, counts]) => [name, accuracy(counts)]),
-  ).toEqual([
+  expect(stats.topics.map((topic) => [topic.name, accuracy(topic)])).toEqual([
     ["Cell Structure", 67],
     ["Cell Division", 100],
     ["Cell Functions", null],
@@ -92,9 +94,7 @@ test("all time includes older history and maps shuffled question formats to thei
   expect(stats.total.attempts).toBe(2);
   expect(stats.change).toBeNull();
   expect(accuracy(stats.total)).toBe(homeStats(items, now).accuracy);
-  expect(
-    stats.topics.map(([name, counts]) => [name, accuracy(counts)]),
-  ).toEqual([
+  expect(stats.topics.map((topic) => [topic.name, accuracy(topic)])).toEqual([
     ["Cell Structure", 50],
     ["Cell Functions", 100],
   ]);
@@ -134,4 +134,87 @@ test("switching ranges and activity metrics keeps full history accessible", asyn
   await fireEvent.press(screen.getByText("Delete all attempts"));
   await screen.findByText("No attempts yet");
   expect(screen.queryByText("Study activity")).toBeNull();
+});
+
+const topic = {
+  name: "Cell Structure",
+  material: 0,
+  correct: 0,
+  answered: 0,
+  blanks: 0,
+};
+
+test("review requires three answers and excludes blanks and exactly 70 percent", () => {
+  expect(needsReview({ ...topic, answered: 2, blanks: 8 })).toBe(false);
+  expect(needsReview({ ...topic, answered: 3, correct: 2 })).toBe(true);
+  expect(needsReview({ ...topic, answered: 10, correct: 7 })).toBe(false);
+  expect(recommend([])).toBeNull();
+});
+
+test("lowest eligible accuracy wins, then the larger sample, without changing topic order", () => {
+  const smaller = { ...topic, answered: 3, correct: 1 };
+  const larger = { ...topic, name: "Cell Functions", answered: 6, correct: 2 };
+  const recent = { ...topic, name: "Cell Division", answered: 1 };
+  const list = [recent, smaller, larger];
+  expect(recommend(list)?.topic).toBe(larger);
+  expect(list[0]).toBe(recent);
+  expect(
+    recommend([...list, { ...topic, answered: 4, correct: 1 }])?.topic.correct,
+  ).toBe(1);
+  expect(
+    recommend([...list, { ...topic, answered: 4, correct: 1 }])?.topic.answered,
+  ).toBe(4);
+});
+
+test("short histories and blank attempts suggest practice without labeling a weakness", () => {
+  expect(recommend([{ ...topic, blanks: 2 }])?.reason).toContain(
+    "2 questions blank",
+  );
+  expect(recommend([{ ...topic, answered: 1 }])?.mode).toBe("practice");
+  expect(recommend([{ ...topic, answered: 2, correct: 2 }])?.mode).toBe(
+    "practice",
+  );
+  expect(
+    recommend([{ ...topic, answered: 3, correct: 3, blanks: 1 }])?.mode,
+  ).toBe("practice");
+});
+
+test("the selected range changes the recommendation and opens the matching material and topic", async () => {
+  await saveAttempt({
+    ...attempt(10, ["Incorrect", "Incorrect", "Incorrect"]),
+    material: 1,
+    plan: "1-1,4-2,5-0",
+  });
+  await saveAttempt({
+    ...attempt(1, ["Correct", "Correct", "Correct"]),
+    plan: "0-0,1-1,2-2",
+  });
+  await render(<Progress />);
+  await screen.findByText("Keep practicing");
+  expect(screen.queryByText("Review Literature")).toBeNull();
+  await fireEvent.press(screen.getByText("30 days"));
+  expect(screen.getByText("Focus your practice")).toBeTruthy();
+  await fireEvent.press(screen.getByText("Practice this topic"));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: "/configure",
+    params: { id: 1, mode: "practice", topics: "1" },
+  });
+  await fireEvent.press(screen.getByText("Review Literature"));
+  expect(router.push).toHaveBeenCalledTimes(2);
+  await fireEvent.press(screen.getByText("Clear history"));
+  await fireEvent.press(screen.getByText("Delete all attempts"));
+  await screen.findByText("No attempts yet");
+  expect(screen.queryByText("Practice this topic")).toBeNull();
+});
+
+test("a perfect topic with enough evidence offers exam setup without recording a new attempt", async () => {
+  for (let day = 0; day < 3; day++)
+    await saveAttempt({ ...attempt(day, ["Correct"]), plan: "2-3" });
+  await render(<Progress />);
+  await fireEvent.press(await screen.findByText("Set up exam"));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: "/configure",
+    params: { id: 0, mode: "exam", topics: "2" },
+  });
+  expect(screen.getByText("Saved on this device · 3 attempts")).toBeTruthy();
 });

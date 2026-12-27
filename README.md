@@ -94,6 +94,19 @@ Open **Progress** to explore saved results. The screenshots use test attempts. C
 - Switch the chart between attempts and accuracy. The weekly view shows local calendar days. The 30-day view groups five days per bar. All time groups longer histories into up to seven bars. Dates under grouped bars mark the first day of each interval.
 - Tap **History ↓** to jump to the full list. The dashboard filters do not hide older attempts. Clearing history also resets the charts and Home statistics.
 
+### Study recommendations
+
+| Focused practice | Exam challenge |
+| --- | --- |
+| ![Practice suggestion](docs/study-focus.png) | ![Exam suggestion](docs/study-challenge.png) |
+
+Progress uses the selected date range to suggest one topic. Suggestions are calculated on this device from completed attempts, including retries.
+
+- Topics with at least three submitted answers and accuracy below 70% get a **Review** button under **Accuracy by topic**. The suggestion prioritizes the lowest accuracy, then the larger number of answers. Blanks do not count as mistakes.
+- If no topic meets that threshold, Progress suggests revisiting mistakes, then skipped questions, then topics with fewer than three answers. When all recorded topics have at least three answers each with no mistakes or blanks, it suggests an exam.
+- **Practice this topic**, **Review** and **Set up exam** open the existing setup screen with the matching material, topic and mode selected. You can change the settings before starting. Opening a suggestion does not record an attempt.
+- If the period has no attempts, choose **See all activity** to include older history. Clearing history removes suggestions.
+
 ## Quiz history
 
 | Progress | Saved review |

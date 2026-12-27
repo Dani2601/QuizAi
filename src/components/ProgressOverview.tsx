@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
+import { router } from "expo-router";
+import { needsReview, topicSetup } from "../data/recommendations";
+import { StudySuggestion } from "./StudySuggestion";
 import { Bar, Label, Tap } from "./ui";
 import type { Attempt } from "../data/history";
 import { accuracy, progressStats, ranges, Range } from "../data/progress";
@@ -113,6 +116,7 @@ export function ProgressOverview({ items }: { items: Attempt[] }) {
               ))}
             </View>
           </View>
+          <StudySuggestion topics={topics} />
           <View className="rounded-card p-4 gap-3 bg-white border border-border">
             <Label bold size={20}>
               Study activity
@@ -165,11 +169,16 @@ export function ProgressOverview({ items }: { items: Attempt[] }) {
             <Label size={20} bold>
               Accuracy by topic
             </Label>
-            {topics.map(([name, topic]) => (
-              <View key={name} className="gap-1.5">
+            {topics.some(needsReview) && (
+              <Label size={13} tone="muted">
+                Review is suggested below 70% accuracy with at least 3 answers.
+              </Label>
+            )}
+            {topics.map((topic) => (
+              <View key={topic.material + ":" + topic.name} className="gap-1.5">
                 <View className="flex-row items-center gap-2">
                   <View className="flex-1">
-                    <Label bold>{name}</Label>
+                    <Label bold>{topic.name}</Label>
                   </View>
                   <Label tone="forest" bold>
                     {percent(accuracy(topic))}
@@ -184,6 +193,16 @@ export function ProgressOverview({ items }: { items: Attempt[] }) {
                     : "No answers"}{" "}
                   · {topic.blanks} blank
                 </Label>
+                {needsReview(topic) && (
+                  <Tap
+                    className="bg-sand justify-center rounded-xl px-2"
+                    onPress={() => router.push(topicSetup(topic, "practice"))}
+                  >
+                    <Label bold center tone="forest" size={14}>
+                      Review {topic.name}
+                    </Label>
+                  </Tap>
+                )}
               </View>
             ))}
           </View>
